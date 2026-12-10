@@ -14,7 +14,15 @@ def lab(app, tmp_path, monkeypatch):
     return app
 
 
-def test_index_without_designs(client):
+@pytest.fixture
+def empty_lab(app, tmp_path, monkeypatch):
+    """An empty design lab folder, whatever designs the real project holds right now."""
+    app.jinja_loader  # noqa: B018 (find the real templates before moving root_path)
+    monkeypatch.setattr(app, "root_path", str(tmp_path))
+    return app
+
+
+def test_index_without_designs(empty_lab, client):
     response = client.get("/design-lab/")
     assert b"No design options yet" in response.data
 

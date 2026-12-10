@@ -6,7 +6,7 @@
 
 ## Inspiration
 
-<Apps or sites the team likes, and what is liked about them. Awwwards references with links and what was borrowed from each.>
+<Apps or sites the team likes, and what is liked about them. Awwwards references with links and what was borrowed from each. Palette and font pairing ids from `.claude/skills/new-design/taste/`.>
 
 ## Design tokens
 
@@ -45,6 +45,12 @@ These are the values used in the CSS variables at the top of `flask_template/sta
 | <e.g. GSAP + ScrollTrigger> | <3.13.0> | <scroll animations> | <home page> |
 
 Fonts: <font names and where they come from (Google Fonts, Fontshare, self-hosted)>.
+
+## Pages
+
+| Page | What it shows | Main action | Notes on the look |
+|------|---------------|-------------|-------------------|
+| <Home> | <...> | <...> | <the most special page: where the big effects go> |
 
 ## Pages and sections
 

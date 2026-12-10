@@ -211,7 +211,8 @@ The designer types `/new-design`. You can design **the whole app** or **just one
 or English: mood, colours, movement and what matters most on the screen.
 
 Then Claude looks for inspiration among award-winning websites on [Awwwards](https://www.awwwards.com/) and builds
-**3 different designs** (A, B and C). Start the app and open:
+**3 different designs** (A, B and C), using tested colour palettes, font pairings and taste rules (adapted from
+[Taste Skill](https://github.com/Leonxlnx/taste-skill)) so they don't look generic. Start the app and open:
 
 **http://localhost:8000/design-lab**
 
