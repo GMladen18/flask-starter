@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Доклади — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Доклади</span>
+</nav>
+
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Модерация</p>
+        <h1>Доклади</h1>
+        <p class="muted">Прегледай сигналите и действай. Блокирането на профил е отделно действие и се потвърждава.</p>
+    </div>
+    <div class="tag-list">
+        <a class="tag {% if not status %}tag--active{% endif %}" href="{{ url_for('admin.report_list') }}">Всички</a>
+        <a class="tag {% if status == 'open' %}tag--active{% endif %}" href="{{ url_for('admin.report_list', status='open') }}">За преглед</a>
+        <a class="tag {% if status == 'resolved' %}tag--active{% endif %}" href="{{ url_for('admin.report_list', status='resolved') }}">Решени</a>
+        <a class="tag {% if status == 'dismissed' %}tag--active{% endif %}" href="{{ url_for('admin.report_list', status='dismissed') }}">Отхвърлени</a>
+    </div>
+</section>
+
+{% if reports %}
+    <div class="list-stack">
+        {% for report in reports %}
+            <article class="card report-card">
+                <div class="report-card__top">
+                    <span class="badge badge--{{ report.status }}">{{ REPORT_STATUSES[report.status] }}</span>
+                    <span class="badge badge--soft">{{ REPORT_REASONS[report.reason] }}</span>
+                    <span class="small muted">{{ report.created_at|datetime_bg }}</span>
+                </div>
+                <p class="small muted">
+                    Доклад от {{ report.reporter_first_name }} {{ report.reporter_last_name }}
+                    {% if report.reported_first_name %}
+                        срещу <a href="{{ url_for('profiles.detail', user_id=report.reported_user_id) }}">{{ report.reported_first_name }} {{ report.reported_last_name }}</a>
+                    {% endif %}
+                    {% if report.offer_title %} · обява „{{ report.offer_title }}“{% endif %}
+                    {% if report.event_title %} · събитие „{{ report.event_title }}“{% endif %}
+                </p>
+                {% if report.details %}<p>{{ report.details }}</p>{% endif %}
+                <div class="button-row">
+                    {% if report.reported_offer_id %}
+                        <a class="button button--secondary button--small" href="{{ url_for('offers.detail', offer_id=report.reported_offer_id) }}">Виж обявата</a>
+                    {% endif %}
+                    {% if report.reported_event_id %}
+                        <a class="button button--secondary button--small" href="{{ url_for('events.detail', event_id=report.reported_event_id) }}">Виж събитието</a>
+                    {% endif %}
+                    {% if report.reported_user_id and report.reported_user_id != current_user.id %}
+                        <form method="post" action="{{ url_for('admin.block_user', user_id=report.reported_user_id) }}"
+                              data-confirm="Да блокираш ли докладвания профил?">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="value" value="block">
+                            <button class="button button--danger button--small" type="submit">Блокирай профила</button>
+                        </form>
+                    {% endif %}
+                    {% if report.status == 'open' %}
+                        <form method="post" action="{{ url_for('admin.report_status', report_id=report.id) }}">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="status" value="resolved">
+                            <button class="button button--primary button--small" type="submit">Реши</button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin.report_status', report_id=report.id) }}">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="status" value="dismissed">
+                            <button class="button button--ghost button--small" type="submit">Отхвърли</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <h2>Няма доклади</h2>
+        <p>В този раздел няма доклади с избрания статус.</p>
+    </div>
+{% endif %}
+{% endblock %}

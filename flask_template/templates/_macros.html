@@ -1,0 +1,113 @@
+{% macro avatar(user, extra_class='') -%}
+    {% if user.avatar_url %}
+        <img class="avatar {{ extra_class }}" src="{{ user.avatar_url }}"
+             alt="Профилна снимка на {{ user|display_name }}" loading="lazy">
+    {% else %}
+        <span class="avatar {{ user.id|avatar_class }} {{ extra_class }}" aria-hidden="true">
+            {{ user|initials }}
+        </span>
+    {% endif %}
+{%- endmacro %}
+
+{% macro rating_summary(rating, count=0) -%}
+    <span class="rating" title="Средна оценка {{ '%.1f'|format(rating) }}">
+        <span class="rating__stars" aria-hidden="true">{{ rating|stars }}</span>
+        <span class="rating__value">{{ '%.1f'|format(rating) }}</span>
+        <span class="rating__count">({{ count }})</span>
+    </span>
+{%- endmacro %}
+
+{% macro offer_card(offer) -%}
+    <article class="card offer-card tone-{{ offer.category_slug|category_tone }}">
+        {% if offer.category_image %}
+            <div class="offer-card__media">
+                <img src="{{ offer.category_image|asset_url }}" alt="" loading="lazy">
+            </div>
+        {% endif %}
+        <div class="offer-card__top">
+            <span class="badge badge--{{ offer.kind }}">{{ KINDS[offer.kind] }}</span>
+            {% if offer.initiative %}
+                <span class="badge badge--initiative">{{ INITIATIVES[offer.initiative] }}</span>
+            {% endif %}
+        </div>
+        <h3 class="offer-card__title">
+            <a href="{{ url_for('offers.detail', offer_id=offer.id) }}">{{ offer.title }}</a>
+        </h3>
+        <p class="meta-line">
+            <span aria-hidden="true">{{ offer.category_icon or '✦' }}</span>
+            {{ offer.category_name or 'Без категория' }}
+            <span class="meta-dot">·</span>
+            {{ LEVELS[offer.level] }}
+        </p>
+        <p class="offer-card__description">{{ offer.description|truncate(140) }}</p>
+        <div class="offer-card__footer">
+            <a class="person-mini" href="{{ url_for('profiles.detail', user_id=offer.user_id) }}">
+                {{ avatar(offer, 'avatar--small') }}
+                <span>
+                    <strong>{{ offer|display_name }}</strong>
+                    <span class="small muted">★ {{ '%.1f'|format(offer.teacher_rating) }}</span>
+                </span>
+            </a>
+            <span class="pill pill--soft">
+                {% if offer.initiative or offer.credit_cost == 0 %}
+                    Без кредити
+                {% else %}
+                    {{ offer.credit_cost }} кр.
+                {% endif %}
+            </span>
+        </div>
+        <div class="offer-card__meta">
+            <span>{{ FORMATS[offer.format] }}</span>
+            <span>{{ offer.duration_minutes|duration }}</span>
+            {% if offer.availability %}
+                <span>{{ AVAILABILITY_SLOTS[offer.availability_slot] }}</span>
+            {% endif %}
+        </div>
+    </article>
+{%- endmacro %}
+
+{% macro event_card(event) -%}
+    <article class="card event-card tone-{{ event.category_slug|category_tone }}">
+        <div class="event-card__date" aria-hidden="true">
+            <strong>{{ event.event_date[8:10] }}</strong>
+            <span>{{ event.event_date[5:7] }}</span>
+        </div>
+        <div class="event-card__body">
+            <p class="meta-line">
+                <span aria-hidden="true">{{ event.category_icon or '✦' }}</span>
+                {{ event.category_name or 'Общностно събитие' }}
+                {% if event.initiative %}
+                    <span class="meta-dot">·</span>
+                    {{ INITIATIVES[event.initiative] }}
+                {% endif %}
+            </p>
+            <h3><a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a></h3>
+            <p class="small muted">{{ event.event_date|date_weekday }} · {{ event.start_time|time_bg }}–{{ event.end_time|time_bg }}</p>
+            <p class="small">{{ VENUE_TYPES[event.venue_type] }}: {{ event.venue_name }}</p>
+            <div class="event-card__footer">
+                <span class="pill pill--soft">{{ event.registered_count }} / {{ event.capacity }} места</span>
+                <span class="pill pill--free">Безплатно</span>
+            </div>
+        </div>
+    </article>
+{%- endmacro %}
+
+{% macro profile_header(profile, rating) -%}
+    <div class="profile-header">
+        {{ avatar(profile, 'avatar--large') }}
+        <div>
+            <p class="eyebrow">{{ CITY }}</p>
+            <h1>{{ profile|display_name }}</h1>
+            {% if profile.verified_adult %}
+                <span class="badge badge--verified">Проверен доброволец</span>
+            {% endif %}
+            {% if profile.is_minor %}
+                <span class="badge badge--soft">Профил с ограничена видимост</span>
+            {% endif %}
+            <p class="profile-header__meta">
+                {{ rating.average|stars }} {{ rating.average }} · {{ rating.total|reviews_label }}
+                · {{ profile.lessons_taught|lessons_label }}
+            </p>
+        </div>
+    </div>
+{%- endmacro %}

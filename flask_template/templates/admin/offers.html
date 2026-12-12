@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Обяви — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Обяви</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Модерация</p>
+    <h1>Обяви</h1>
+    <p class="muted">Скрий обяви, които нарушават правилата. Авторът запазва възможност да ги редактира.</p>
+</section>
+
+{% if offers %}
+<div class="table-wrap card">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Обява</th>
+                <th scope="col">Автор</th>
+                <th scope="col">Тип</th>
+                <th scope="col">Статус</th>
+                <th scope="col">Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for offer in offers %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('offers.detail', offer_id=offer.id) }}"><strong>{{ offer.title }}</strong></a>
+                        <p class="small muted">{{ offer.category_name or 'Без категория' }} · {{ offer.created_at|datetime_bg }}</p>
+                    </td>
+                    <td class="small">{{ offer.first_name }} {{ offer.last_name }}</td>
+                    <td><span class="badge badge--{{ offer.kind }}">{{ KINDS[offer.kind] }}</span></td>
+                    <td><span class="badge badge--{{ offer.status }}">{{ OFFER_STATUSES[offer.status] }}</span></td>
+                    <td>
+                        <form method="post" action="{{ url_for('admin.offer_status', offer_id=offer.id) }}">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="status" value="{{ 'active' if offer.status == 'removed' else 'removed' }}">
+                            <button class="button button--small {{ 'button--primary' if offer.status == 'removed' else 'button--danger' }}"
+                                    type="submit">
+                                {{ 'Възстанови' if offer.status == 'removed' else 'Скрий' }}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+    <p class="muted">Няма обяви.</p>
+{% endif %}
+{% endblock %}

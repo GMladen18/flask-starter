@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F3D2E">
+    <meta name="robots" content="noindex">
+    <title>Няма връзка · Обмени умение</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo-mark.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="offline-page">
+    <main class="container page">
+        <section class="empty-state card">
+            <img class="offline-mark" src="{{ url_for('static', filename='img/logo-mark.svg') }}"
+                 alt="" width="56" height="56">
+            <p class="eyebrow">Офлайн режим</p>
+            <h1>Няма интернет връзка</h1>
+            <p class="muted">
+                Приложението е инсталирано, но в момента не може да се свърже със сървъра.
+                Провери Wi-Fi или мобилните данни и опитай отново.
+            </p>
+            <div class="button-row">
+                <a class="button button--primary" href="{{ url_for('main.home') }}">Опитай отново</a>
+                <a class="button button--secondary" href="{{ url_for('main.install') }}">Инсталация</a>
+            </div>
+            <p class="small muted">
+                Офлайн се пазят само статичните файлове и тази страница. Личните профили,
+                съобщенията и кредитите не се кешират и изискват връзка.
+            </p>
+        </section>
+    </main>
+</body>
+</html>

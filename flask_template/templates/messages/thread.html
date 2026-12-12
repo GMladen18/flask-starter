@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, rating_summary %}
+{% block title %}Разговор с {{ other|display_name }}{% endblock %}
+{% block body_class %}messages-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('messages.inbox') }}">Съобщения</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ other|display_name }}</span>
+</nav>
+
+<header class="conversation-header card">
+    {{ avatar(other, 'avatar--medium') }}
+    <div>
+        <h1><a href="{{ url_for('profiles.detail', user_id=other.id) }}">{{ other|display_name }}</a></h1>
+        <p class="small muted">{{ CITY }} · {{ FORMATS[other.preferred_format] }}</p>
+        {{ rating_summary(other.rating, other.review_count) }}
+    </div>
+    <a class="button button--ghost button--small" href="{{ url_for('profiles.detail', user_id=other.id) }}">Профил</a>
+</header>
+
+<section class="message-history" aria-label="История на разговора">
+    {% for message in messages %}
+        <article class="message {% if message.sender_id == current_user.id %}message--mine{% else %}message--theirs{% endif %} {% if message.is_system %}message--system{% endif %}">
+            <div class="message__meta">
+                <strong>
+                    {% if message.sender_id == current_user.id %}Ти{% else %}{{ other|display_name }}{% endif %}
+                </strong>
+                <span class="small muted">{{ message.created_at|datetime_bg }}</span>
+            </div>
+            <p class="message__body">{{ message.body }}</p>
+            {% if message.is_system and message.request_id %}
+                <a class="small" href="{{ url_for('lessons.requests_list') }}">Виж заявката →</a>
+            {% endif %}
+        </article>
+    {% else %}
+        <p class="muted">Още няма съобщения. Напиши първото.</p>
+    {% endfor %}
+</section>
+
+{% if can_send %}
+    <form method="post" action="{{ url_for('messages.send', thread_id=conversation.id) }}" class="form card message-form">
+        {{ csrf_field() }}
+        <label for="body">Ново съобщение</label>
+        <textarea id="body" name="body" rows="3" maxlength="4000" required
+                  placeholder="Напиши съобщение..."></textarea>
+        <div class="message-form__footer">
+            <p class="small muted">Не споделяй пароли, банкови данни или лични адреси.</p>
+            <button class="button button--primary" type="submit">Изпрати</button>
+        </div>
+    </form>
+{% else %}
+    <div class="callout callout--warning">
+        <strong>Разговорът е ограничен.</strong> Този участник не приема съобщения или правилата за сигурност
+        не позволяват връзка. Можеш да го докладваш от профила му.
+    </div>
+{% endif %}
+
+<div class="callout callout--info small">
+    Съобщенията не са криптирани end-to-end и се пазят в локалната база на проекта.
+    За чувствителни теми говори на живо на публично място.
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Потребители{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Потребители</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Управление</p>
+    <h1>Потребители</h1>
+    <p class="muted">Блокирай, дай права, проверявай доброволци и коригирай кредити. Всяка корекция се записва.</p>
+</section>
+
+<div class="table-wrap card">
+    <table>
+        <thead>
+            <tr>
+                <th scope="col">Участник</th>
+                <th scope="col">Имейл</th>
+                <th scope="col">Статус</th>
+                <th scope="col">Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+                <tr class="{% if user.is_blocked %}row--muted{% endif %}">
+                    <td>
+                        <a href="{{ url_for('profiles.detail', user_id=user.id) }}">
+                            <strong>{{ user.first_name }} {{ user.last_name }}</strong>
+                        </a>
+                        <p class="small muted">{{ CITY }} · {{ user.lessons_taught }} обучения · ★ {{ '%.1f'|format(user.rating) }}</p>
+                        {% if user.is_minor %}<span class="badge badge--soft">Непълнолетен</span>{% endif %}
+                    </td>
+                    <td class="small">{{ user.email }}</td>
+                    <td>
+                        {% if user.is_admin %}<span class="badge badge--verified">Администратор</span>{% endif %}
+                        {% if user.is_blocked %}<span class="badge badge--danger">Блокиран</span>{% endif %}
+                        {% if user.verified_adult %}<span class="badge badge--verified">Проверен доброволец</span>{% endif %}
+                    </td>
+                    <td>
+                        <div class="admin-actions">
+                            {% if user.id != current_user.id %}
+                                <form method="post" action="{{ url_for('admin.block_user', user_id=user.id) }}"
+                                      data-confirm="Да промениш ли блокирането на този профил?">
+                                    {{ csrf_field() }}
+                                    <button class="button button--small button--secondary" type="submit">
+                                        {{ 'Отблокирай' if user.is_blocked else 'Блокирай' }}
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ url_for('admin.make_admin', user_id=user.id) }}"
+                                      data-confirm="Да промениш ли администраторските права?">
+                                    {{ csrf_field() }}
+                                    <button class="button button--small button--ghost" type="submit">
+                                        {{ 'Махни права' if user.is_admin else 'Дай права' }}
+                                    </button>
+                                </form>
+                            {% endif %}
+                            <form method="post" action="{{ url_for('admin.verify_adult', user_id=user.id) }}">
+                                {{ csrf_field() }}
+                                <button class="button button--small button--ghost" type="submit">
+                                    {{ 'Махни проверка' if user.verified_adult else 'Провери доброволец' }}
+                                </button>
+                            </form>
+                            <details class="admin-details">
+                                <summary>Кредити</summary>
+                                <form method="post" action="{{ url_for('admin.adjust_credits', user_id=user.id) }}" class="inline-form">
+                                    {{ csrf_field() }}
+                                    <input type="number" name="amount" min="-10" max="10" required
+                                           aria-label="Сума за корекция" placeholder="±">
+                                    <input type="text" name="description" required maxlength="200"
+                                           aria-label="Причина за корекцията" placeholder="Причина">
+                                    <button class="button button--small button--primary" type="submit">Запиши</button>
+                                </form>
+                            </details>
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,19 +1,204 @@
 <!doctype html>
-<html lang="en">
+<html lang="bg">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %} - My Flask App</title>
+    <meta name="theme-color" content="#0F3D2E">
+    <meta name="color-scheme" content="light">
+    <meta name="robots" content="index, follow">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/logo-mark.svg') }}">
+    <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Обмени">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="{% block description %}Обмени умение — безплатна платформа за споделяне на знания в Добрич.{% endblock %}">
+    <title>{% block title %}Обмени умение{% endblock %} · Обмени умение</title>
+    <link rel="canonical" href="{{ request.base_url }}">
+    <meta property="og:site_name" content="Обмени умение">
+    <meta property="og:locale" content="bg_BG">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ self.title() }} · Обмени умение">
+    <meta property="og:description" content="{{ self.description() }}">
+    <meta property="og:url" content="{{ request.base_url }}">
+    <meta property="og:image" content="{{ url_for('static', filename='img/og-cover.jpg', _external=True) }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ self.title() }} · Обмени умение">
+    <meta name="twitter:description" content="{{ self.description() }}">
+    <meta name="twitter:image" content="{{ url_for('static', filename='img/og-cover.jpg', _external=True) }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    <main>
-        {% for text in get_flashed_messages() %}
-            <p class="flash" role="status">{{ text }}</p>
-        {% endfor %}
+<body class="{% block body_class %}{% endblock %} {% if simple_mode %}simple-mode{% endif %} text-size-{{ text_size }}">
+    <a class="skip-link" href="#main">Към съдържанието</a>
+    <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('main.home') }}" aria-label="Обмени умение — начало">
+                <span class="brand-mark" aria-hidden="true"><img src="{{ url_for('static', filename='img/logo-mark.svg') }}" alt=""></span>
+                <span class="brand-text">
+                    <strong>Обмени умение</strong>
+                    <small>Добрич</small>
+                </span>
+            </a>
+
+            <button class="nav-toggle" type="button" data-action="nav-toggle"
+                    aria-expanded="false" aria-controls="site-nav">
+                <span aria-hidden="true">☰</span> Меню
+            </button>
+
+            <nav class="site-nav" id="site-nav" aria-label="Основна навигация">
+                <a href="{{ url_for('offers.index') }}"
+                   {% if request.endpoint == 'offers.index' %}aria-current="page"{% endif %}>Разгледай</a>
+
+                <details class="nav-dropdown">
+                    <summary>Инициативи</summary>
+                    <div class="nav-dropdown__panel">
+                        <a href="{{ url_for('initiatives.connected') }}">Свързани поколения</a>
+                        <a href="{{ url_for('initiatives.first') }}">Първа възможност</a>
+                        <a href="{{ url_for('initiatives.local') }}">Срещаме се на живо</a>
+                        <a href="{{ url_for('sign_language.index') }}">Жестов език · достъпност</a>
+                <a href="{{ url_for('main.install') }}">Инсталирай приложението</a>
+                <button class="link-button footer-install" type="button" data-install-app hidden>Инсталирай сега</button>
+                    </div>
+                </details>
+
+                <a href="{{ url_for('groups.index') }}"
+                   {% if request.endpoint and request.endpoint.startswith('groups.') %}aria-current="page"{% endif %}>Общности</a>
+                <a href="{{ url_for('events.index') }}"
+                   {% if request.endpoint and request.endpoint.startswith('events.') %}aria-current="page"{% endif %}>Събития</a>
+
+                {% if current_user %}
+                    <a href="{{ url_for('matches.index') }}"
+                       {% if request.endpoint == 'matches.index' %}aria-current="page"{% endif %}>Съвпадения</a>
+                    <a href="{{ url_for('messages.inbox') }}" class="nav-messages">
+                        Съобщения
+                        {% if unread_messages %}<span class="nav-badge">{{ unread_messages }}</span>{% endif %}
+                    </a>
+                    <details class="nav-dropdown nav-dropdown--user">
+                        <summary>
+                            <span class="avatar {{ current_user.id|avatar_class }} avatar--tiny" aria-hidden="true">{{ current_user|initials }}</span>
+                            {{ current_user.first_name }}
+                        </summary>
+                        <div class="nav-dropdown__panel">
+                            <a href="{{ url_for('profiles.me') }}">Моят профил</a>
+                            <a href="{{ url_for('credits.index') }}">Моите кредити</a>
+                            <a href="{{ url_for('lessons.calendar') }}">Календар</a>
+                            <a href="{{ url_for('lessons.requests_list') }}">Заявки</a>
+                            <a href="{{ url_for('profiles.settings') }}">Настройки</a>
+                            {% if current_user.is_admin %}
+                                <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+                            {% endif %}
+                            <form action="{{ url_for('auth.logout') }}" method="post">
+                                {{ csrf_field() }}
+                                <button class="link-button" type="submit">Изход</button>
+                            </form>
+                        </div>
+                    </details>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Вход</a>
+                    <a class="button button--small" href="{{ url_for('auth.register') }}">Регистрация</a>
+                {% endif %}
+            </nav>
+
+            <div class="header-tools">
+                <a class="tool-link" href="{{ url_for('main.set_simple_mode', next=request.path) }}"
+                   title="По-едър текст и по-малко елементи"
+                   aria-label="{% if simple_mode %}Обикновен изглед{% else %}Опростен режим{% endif %}">
+                    <span class="tool-icon" aria-hidden="true">◐</span>
+                    <span class="tool-text">{% if simple_mode %}Обикновен изглед{% else %}Опростен режим{% endif %}</span>
+                </a>
+                <details class="nav-dropdown nav-dropdown--text">
+                    <summary aria-label="Размер на текста">Aa</summary>
+                    <div class="nav-dropdown__panel">
+                        <a href="{{ url_for('main.set_text_size', size='normal', next=request.path) }}">Обикновен текст</a>
+                        <a href="{{ url_for('main.set_text_size', size='large', next=request.path) }}">Голям текст</a>
+                        <a href="{{ url_for('main.set_text_size', size='xlarge', next=request.path) }}">Много голям текст</a>
+                        <a href="{{ url_for('sign_language.index') }}">Жестов език · достъпен курс</a>
+                    </div>
+                </details>
+                {% if current_user %}
+                    <a class="button button--small button--lime" href="{{ url_for('offers.new') }}">Публикувай</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main id="main" class="container page">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-stack" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="flash flash--{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+                            {{ message }}
+                        </p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
         {% block content %}{% endblock %}
     </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="{{ url_for('main.home') }}">
+                    <span class="brand-mark" aria-hidden="true"><img src="{{ url_for('static', filename='img/logo-mark.svg') }}" alt=""></span>
+                    <span class="brand-text"><strong>Обмени умение</strong><small>Добрич</small></span>
+                </a>
+                <p>Ти знаеш нещо. Някой иска да го научи.</p>
+                <p class="small muted">Знанията са по-ценни, когато се споделят.</p>
+            </div>
+            <div>
+                <h2 class="footer-title">Умения</h2>
+                <a href="{{ url_for('offers.index') }}">Разгледай умения</a>
+                <a href="{{ url_for('offers.find_teacher') }}">Намери преподавател</a>
+                <a href="{{ url_for('offers.find_student') }}">Намери ученик</a>
+                <a href="{{ url_for('offers.new') }}">Публикувай умение</a>
+            </div>
+            <div>
+                <h2 class="footer-title">Общност</h2>
+                <a href="{{ url_for('groups.index') }}">Общности</a>
+                <a href="{{ url_for('events.index') }}">Събития</a>
+                <a href="{{ url_for('initiatives.connected') }}">Свързани поколения</a>
+                <a href="{{ url_for('initiatives.first') }}">Първа възможност</a>
+                <a href="{{ url_for('initiatives.local') }}">Срещаме се на живо</a>
+            </div>
+            <div>
+                <h2 class="footer-title">Твоят профил</h2>
+                {% if current_user %}
+                    <a href="{{ url_for('profiles.me') }}">Моят профил</a>
+                    <a href="{{ url_for('messages.inbox') }}">Съобщения</a>
+                    <a href="{{ url_for('lessons.calendar') }}">Календар</a>
+                    <a href="{{ url_for('lessons.requests_list') }}">Заявки</a>
+                    <a href="{{ url_for('credits.index') }}">Моите кредити</a>
+                    <a href="{{ url_for('profiles.settings') }}">Настройки</a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}">Вход</a>
+                    <a href="{{ url_for('auth.register') }}">Регистрация</a>
+                {% endif %}
+            </div>
+            <div>
+                <h2 class="footer-title">Правила</h2>
+                <a href="{{ url_for('main.safety') }}">Безопасност</a>
+                <a href="{{ url_for('main.privacy') }}">Поверителност</a>
+                <a href="{{ url_for('main.terms') }}">Условия за ползване</a>
+                <a href="{{ url_for('sign_language.index') }}">Жестов език · достъпност</a>
+                <a href="{{ url_for('main.install') }}">Инсталирай приложението</a>
+                <button class="link-button footer-install" type="button" data-install-app hidden>Инсталирай сега</button>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>© {{ 2026 }} Обмени умение. Безплатна обществена платформа за град Добрич.</p>
+            <p class="small muted">Без реални пари, без външни AI услуги, без скрити такси.</p>
+        </div>
+    </footer>
+
     <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
     {% block scripts %}{% endblock %}
 </body>

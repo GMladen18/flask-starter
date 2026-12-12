@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, rating_summary %}
+{% block title %}Съвпадения{% endblock %}
+{% block body_class %}matches-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Открий своя обмен</p>
+        <h1>Хора, с които си подхождате</h1>
+        <p class="muted">Съвпаденията се изчисляват с ясни правила — без външен AI. Виждаш и защо ви предлагаме.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('offers.new', kind='teach') }}">Добави умение</a>
+</section>
+
+<section class="match-intro card">
+    <div>
+        <h2>Как се получава процентът?</h2>
+        <p class="small muted">Двупосочният обмен на умения дава най-много точки. След това — общи интереси, формат, наличност и град Добрич.</p>
+    </div>
+    <div class="tag-list">
+        <span class="tag">допълващи се умения</span>
+        <span class="tag">общи интереси</span>
+        <span class="tag">формат</span>
+        <span class="tag">наличност</span>
+        <span class="tag">Добрич</span>
+    </div>
+</section>
+
+{% if not my_offers %}
+    <div class="empty-state card">
+        <p class="eyebrow">Първа стъпка</p>
+        <h2>Добави умение, за да намерим съвпадения</h2>
+        <p>Публикувай какво можеш да преподаваш и какво искаш да научиш. Така алгоритъмът може да сравни уменията ти с тези на другите.</p>
+        <div class="button-row">
+            <a class="button button--primary" href="{{ url_for('offers.new', kind='teach') }}">Мога да науча</a>
+            <a class="button button--secondary" href="{{ url_for('offers.new', kind='learn') }}">Искам да науча</a>
+        </div>
+    </div>
+{% elif matches %}
+    <section class="matches-list" aria-label="Предложени съвпадения">
+        {% for match in matches %}
+            <article class="match-card card">
+                <div class="match-card__person">
+                    {{ avatar(match.user, 'avatar--medium') }}
+                    <div>
+                        <h2><a href="{{ url_for('profiles.detail', user_id=match.user.id) }}">{{ match.user|display_name }}</a></h2>
+                        <p class="small muted">{{ CITY }} · {{ FORMATS[match.user.preferred_format] }} · {{ match.offer_count }} обяви</p>
+                        {{ rating_summary(match.user.rating, match.user.review_count) }}
+                    </div>
+                </div>
+                <div class="match-card__score">
+                    <span class="match-score">{{ match.score }}%</span>
+                    <meter class="match-meter" min="0" max="100" value="{{ match.score }}"
+                           aria-label="Съвпадение {{ match.score }} процента">{{ match.score }}%</meter>
+                </div>
+                <div class="match-card__why">
+                    <h3>Защо ви предлагаме</h3>
+                    <ul class="check-list">
+                        {% for reason in match.reasons %}
+                            <li>{{ reason }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="button-row">
+                    <a class="button button--primary button--small" href="{{ url_for('profiles.detail', user_id=match.user.id) }}">Виж профила</a>
+                    <a class="button button--secondary button--small" href="{{ url_for('offers.index', q=match.user.first_name) }}">Виж обявите</a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <div class="empty-state card">
+        <p class="eyebrow">Още търсим</p>
+        <h2>Няма достатъчно силни съвпадения</h2>
+        <p>Добави още интереси или умения в профила си. Колкото по-ясно е какво търсиш, толкова по-добри са предложенията.</p>
+        <div class="button-row">
+            <a class="button button--primary" href="{{ url_for('profiles.edit') }}">Редактирай профила</a>
+            <a class="button button--secondary" href="{{ url_for('offers.index') }}">Разгледай обяви</a>
+        </div>
+    </div>
+{% endif %}
+
+{% if my_offers %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Твоят профил на обмен</p>
+        <h2>С какво участваш</h2>
+    </header>
+    <div class="two-column two-column--even">
+        <div class="card">
+            <h3>Мога да науча</h3>
+            {% if teach_offers %}
+                <ul class="simple-list">
+                    {% for offer in teach_offers %}
+                        <li><a href="{{ url_for('offers.detail', offer_id=offer.id) }}">{{ offer.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Още не си добавил умение за преподаване.</p>
+                <a class="text-link" href="{{ url_for('offers.new', kind='teach') }}">Добави <span aria-hidden="true">→</span></a>
+            {% endif %}
+        </div>
+        <div class="card">
+            <h3>Искам да науча</h3>
+            {% if learn_offers %}
+                <ul class="simple-list">
+                    {% for offer in learn_offers %}
+                        <li><a href="{{ url_for('offers.detail', offer_id=offer.id) }}">{{ offer.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="muted">Още не си добавил какво искаш да научиш.</p>
+                <a class="text-link" href="{{ url_for('offers.new', kind='learn') }}">Добави <span aria-hidden="true">→</span></a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

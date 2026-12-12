@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, rating_summary %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block body_class %}event-detail-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('events.index') }}">Събития</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ event.title }}</span>
+</nav>
+
+{% if event.status == 'cancelled' %}
+    <div class="callout callout--warning">
+        Това събитие е отменено. Провери другите предстоящи събития.
+    </div>
+{% endif %}
+
+<article class="detail-layout">
+    <div class="detail-main">
+        <header class="detail-header">
+            <div class="offer-card__top">
+                {% if event.initiative %}
+                    <span class="badge badge--initiative">{{ INITIATIVES[event.initiative] }}</span>
+                {% endif %}
+                <span class="badge badge--soft">{{ VENUE_TYPES[event.venue_type] }}</span>
+                <span class="badge badge--free">Безплатно</span>
+            </div>
+            <h1>{{ event.title }}</h1>
+            <p class="meta-line">
+                {{ event.event_date|date_weekday }} · {{ event.start_time|time_bg }}–{{ event.end_time|time_bg }}
+                <span class="meta-dot">·</span>
+                {{ event.venue_name }}
+            </p>
+        </header>
+
+        <section class="prose">
+            <h2>За събитието</h2>
+            <p>{{ event.description }}</p>
+            <dl class="details-list">
+                <div><dt>Място</dt><dd>{{ event.venue_name }} ({{ VENUE_TYPES[event.venue_type] }})</dd></div>
+                <div><dt>Дата</dt><dd>{{ event.event_date|date_long }}</dd></div>
+                <div><dt>Час</dt><dd>{{ event.start_time|time_bg }}–{{ event.end_time|time_bg }}</dd></div>
+                <div><dt>Свободни места</dt><dd>{{ event.capacity - event.registered_count }} от {{ event.capacity }}</dd></div>
+                {% if event.group_name %}
+                    <div><dt>Общност</dt><dd><a href="{{ url_for('groups.detail', group_id=event.group_id) }}">{{ event.group_name }}</a></dd></div>
+                {% endif %}
+            </dl>
+        </section>
+
+        {% if can_edit and participants %}
+            <section class="section section--compact">
+                <header class="section-heading">
+                    <p class="eyebrow">Организатор</p>
+                    <h2>Записани участници</h2>
+                </header>
+                <div class="table-wrap card">
+                    <table>
+                        <thead>
+                            <tr><th scope="col">Име</th><th scope="col">Записан на</th><th scope="col">Профил</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for person in participants %}
+                                <tr>
+                                    <td>{{ person.first_name }} {{ person.last_name }}</td>
+                                    <td>{{ person.created_at|datetime_bg }}</td>
+                                    <td><a href="{{ url_for('profiles.detail', user_id=person.user_id) }}">Виж</a></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="detail-sidebar">
+        <section class="card">
+            <h2>Записване</h2>
+            {% if event.status == 'cancelled' %}
+                <p class="muted">Събитието е отменено.</p>
+            {% elif not current_user %}
+                <p>Влез в профила си, за да запазиш място.</p>
+                <a class="button button--primary button--wide" href="{{ url_for('auth.login', next=request.path) }}">Влез</a>
+            {% elif registration and registration.status == 'registered' %}
+                <p class="callout callout--success">Записан си за това събитие.</p>
+                <form method="post" action="{{ url_for('events.unregister', event_id=event.id) }}">
+                    {{ csrf_field() }}
+                    <button class="button button--secondary button--wide" type="submit">Откажи записването</button>
+                </form>
+            {% elif is_full %}
+                <p class="callout callout--warning">Няма свободни места.</p>
+            {% else %}
+                <p class="small muted">Остават {{ event.capacity - event.registered_count }} свободни места.</p>
+                <form method="post" action="{{ url_for('events.register', event_id=event.id) }}">
+                    {{ csrf_field() }}
+                    <button class="button button--primary button--wide" type="submit">Запази място</button>
+                </form>
+            {% endif %}
+            <p class="small muted">Записването е безплатно и не изисква кредити.</p>
+        </section>
+
+        <section class="card">
+            <div class="person-mini person-mini--large">
+                <span class="avatar avatar--medium {{ event.organizer_id|avatar_class }}" aria-hidden="true">
+                    {{ event.organizer_first_name|first }}{{ event.organizer_last_name|first }}
+                </span>
+                <div>
+                    <a href="{{ url_for('profiles.detail', user_id=event.organizer_id) }}">
+                        <strong>{{ event.organizer_first_name }} {{ event.organizer_last_name }}</strong>
+                    </a>
+                    <p class="small muted">Организатор</p>
+                </div>
+            </div>
+            {% if event.verified_adult %}
+                <span class="badge badge--verified">Проверен доброволец</span>
+            {% endif %}
+            <a class="text-link" href="{{ url_for('profiles.detail', user_id=event.organizer_id) }}">Виж профила <span aria-hidden="true">→</span></a>
+        </section>
+
+        {% if can_edit %}
+            <section class="card">
+                <h2>Управление</h2>
+                <div class="button-row">
+                    <a class="button button--primary button--small" href="{{ url_for('events.edit', event_id=event.id) }}">Редактирай</a>
+                    {% if event.status != 'cancelled' %}
+                        <form method="post" action="{{ url_for('events.cancel', event_id=event.id) }}"
+                              data-confirm="Да отмениш ли събитието?">
+                            {{ csrf_field() }}
+                            <button class="button button--secondary button--small" type="submit">Отмени</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('events.delete', event_id=event.id) }}"
+                          data-confirm="Да изтриеш ли събитието?">
+                        {{ csrf_field() }}
+                        <button class="button button--danger button--small" type="submit">Изтрий</button>
+                    </form>
+                </div>
+            </section>
+        {% endif %}
+
+        <div class="callout callout--info small">
+            <strong>Безопасност:</strong> срещата е на публично място. Не давай лични адреси, пароли или банкови данни.
+        </div>
+
+        {% if current_user %}
+            <details class="report-box card">
+                <summary>Докладвай събитието</summary>
+                <form method="post" action="{{ url_for('events.report', event_id=event.id) }}" class="form">
+                    {{ csrf_field() }}
+                    <div class="field">
+                        <label for="event-report-reason">Причина</label>
+                        <select id="event-report-reason" name="reason" required>
+                            <option value="">Избери...</option>
+                            {% for value, label in REPORT_REASONS.items() %}
+                                <option value="{{ value }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="event-report-details">Подробности</label>
+                        <textarea id="event-report-details" name="details" rows="2" maxlength="1000"></textarea>
+                    </div>
+                    <button class="button button--danger button--small" type="submit">Изпрати доклад</button>
+                </form>
+            </details>
+        {% endif %}
+    </aside>
+</article>
+{% endblock %}

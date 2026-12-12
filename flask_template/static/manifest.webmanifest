@@ -1,0 +1,75 @@
+{
+  "id": "/",
+  "name": "Обмени умение — Добрич",
+  "short_name": "Обмени",
+  "description": "Безплатна платформа за споделяне на знания, умения и взаимопомощ в Добрич.",
+  "lang": "bg",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F1E9",
+  "theme_color": "#0F3D2E",
+  "categories": [
+    "education",
+    "social",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/static/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Разгледай умения",
+      "short_name": "Умения",
+      "url": "/skills",
+      "icons": [
+        {
+          "src": "/static/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Предложи умение",
+      "short_name": "Публикувай",
+      "url": "/offers/new?kind=teach",
+      "icons": [
+        {
+          "src": "/static/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Моите съобщения",
+      "short_name": "Съобщения",
+      "url": "/messages/",
+      "icons": [
+        {
+          "src": "/static/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
+  ],
+  "prefer_related_applications": false
+}

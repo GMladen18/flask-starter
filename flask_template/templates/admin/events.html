@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Събития — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Събития</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Модерация</p>
+    <h1>Събития</h1>
+    <p class="muted">Отмени или изтрий събитие, ако мястото не е публично или нарушава правилата.</p>
+</section>
+
+{% if events %}
+    <div class="list-stack">
+        {% for event in events %}
+            <article class="card list-row">
+                <div>
+                    <div class="offer-card__top">
+                        <span class="badge badge--{{ event.status }}">{{ event.status }}</span>
+                        {% if event.initiative %}<span class="badge badge--initiative">{{ INITIATIVES[event.initiative] }}</span>{% endif %}
+                    </div>
+                    <h2 class="list-row__title"><a href="{{ url_for('events.detail', event_id=event.id) }}">{{ event.title }}</a></h2>
+                    <p class="small muted">
+                        {{ event.event_date|date_weekday }} · {{ event.start_time|time_bg }}–{{ event.end_time|time_bg }}
+                        · {{ VENUE_TYPES[event.venue_type] }}: {{ event.venue_name }}
+                    </p>
+                    <p class="small muted">Организатор: {{ event.organizer_first_name }} {{ event.organizer_last_name }} · {{ event.registered_count }}/{{ event.capacity }} записани</p>
+                </div>
+                <div class="button-row">
+                    {% if event.status != 'cancelled' %}
+                        <form method="post" action="{{ url_for('admin.event_cancel', event_id=event.id) }}"
+                              data-confirm="Да отмениш ли събитието?">
+                            {{ csrf_field() }}
+                            <button class="button button--secondary button--small" type="submit">Отмени</button>
+                        </form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('admin.event_delete', event_id=event.id) }}"
+                          data-confirm="Да изтриеш ли събитието?">
+                        {{ csrf_field() }}
+                        <button class="button button--danger button--small" type="submit">Изтрий</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="muted">Няма събития.</p>
+{% endif %}
+{% endblock %}

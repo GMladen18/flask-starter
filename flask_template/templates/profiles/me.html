@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, offer_card, rating_summary, profile_header %}
+{% block title %}Моят профил{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+{{ profile_header(profile, rating) }}
+<div class="button-row profile-actions">
+    <a class="button button--primary" href="{{ url_for('profiles.edit') }}">Редактирай профила</a>
+    <a class="button button--secondary" href="{{ url_for('profiles.settings') }}">Настройки</a>
+    <a class="button button--ghost" href="{{ url_for('offers.new', kind='teach') }}">Публикувай умение</a>
+</div>
+
+<section class="dashboard-grid">
+    <article class="card metric-card">
+        <p class="eyebrow">Кредити</p>
+        <strong class="metric">{{ balance }}</strong>
+        <p class="small muted">{{ credit_totals.earned }} спечелени · {{ credit_totals.spent }} използвани</p>
+        <a class="text-link" href="{{ url_for('credits.index') }}">История на кредитите <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="card metric-card">
+        <p class="eyebrow">Обучения</p>
+        <strong class="metric">{{ profile.lessons_taught }}</strong>
+        <p class="small muted">проведени като преподавател</p>
+        <a class="text-link" href="{{ url_for('lessons.calendar') }}">Календар <span aria-hidden="true">→</span></a>
+    </article>
+    <article class="card metric-card">
+        <p class="eyebrow">Чакащи заявки</p>
+        <strong class="metric">{{ pending_requests|length }}</strong>
+        <p class="small muted">към теб за отговор</p>
+        <a class="text-link" href="{{ url_for('lessons.requests_list') }}">Всички заявки <span aria-hidden="true">→</span></a>
+    </article>
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Моите обяви</p>
+            <h2>Умения, които споделяш</h2>
+        </div>
+        <a class="button button--ghost button--small" href="{{ url_for('offers.new', kind='teach') }}">Нова обява</a>
+    </header>
+    {% if profile_offers %}
+        <div class="card-grid">
+            {% for offer in profile_offers %}
+                <div class="owned-card">
+                    {{ offer_card(offer) }}
+                    <div class="owned-card__actions">
+                        <a class="button button--small button--secondary" href="{{ url_for('offers.edit', offer_id=offer.id) }}">Редактирай</a>
+                        <form method="post" action="{{ url_for('offers.delete', offer_id=offer.id) }}"
+                              data-confirm="Наистина ли да изтриеш обявата?">
+                            {{ csrf_field() }}
+                            <button class="button button--small button--danger" type="submit">Изтрий</button>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h3>Още нямаш обяви</h3>
+            <p>Сподели първото си умение — някой в Добрич го търси.</p>
+            <a class="button button--primary" href="{{ url_for('offers.new', kind='teach') }}">Публикувай умение</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Заявки</p>
+        <h2>Хора, които искат да учат с теб</h2>
+    </header>
+    {% if pending_requests %}
+        <div class="list-stack">
+            {% for item in pending_requests %}
+                <article class="card list-row">
+                    <div>
+                        <strong>{{ item.student_first_name }} {{ item.student_last_name }}</strong>
+                        <p class="small muted">„{{ item.offer_title }}“ · {{ item.proposed_date|date_bg }} в {{ item.proposed_time|time_bg }}</p>
+                        {% if item.message %}<p>{{ item.message }}</p>{% endif %}
+                    </div>
+                    <div class="button-row">
+                        <form method="post" action="{{ url_for('lessons.accept', request_id=item.id) }}">
+                            {{ csrf_field() }}
+                            <button class="button button--primary button--small" type="submit">Приеми</button>
+                        </form>
+                        <form method="post" action="{{ url_for('lessons.decline', request_id=item.id) }}">
+                            {{ csrf_field() }}
+                            <button class="button button--secondary button--small" type="submit">Откажи</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Няма нови заявки. Когато някой поиска обучение, ще го видиш тук.</p>
+    {% endif %}
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Предстоящи</p>
+        <h2>Твоят календар</h2>
+    </header>
+    {% if upcoming_lessons %}
+        <div class="list-stack">
+            {% for lesson in upcoming_lessons %}
+                <a class="card list-row list-row--link" href="{{ url_for('lessons.detail', lesson_id=lesson.id) }}">
+                    <div>
+                        <strong>{{ lesson.title }}</strong>
+                        <p class="small muted">{{ lesson.lesson_date|date_weekday }} · {{ lesson.start_time|time_bg }}</p>
+                    </div>
+                    <span class="badge badge--{{ lesson.status }}">{{ LESSON_STATUSES[lesson.status] }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Няма предстоящи обучения. Разгледай <a href="{{ url_for('offers.index') }}">обявите</a> или публикувай своя.</p>
+    {% endif %}
+</section>
+
+{% if my_groups %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Общности</p>
+        <h2>Групи, към които принадлежиш</h2>
+    </header>
+    <div class="tag-list">
+        {% for group in my_groups %}
+            <a class="tag" href="{{ url_for('groups.detail', group_id=group.id) }}">{{ group.name }} · {{ group.member_count }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

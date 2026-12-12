@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}{% if event %}Редакция на събитие{% else %}Ново събитие{% endif %}{% endblock %}
+{% block body_class %}events-page{% endblock %}
+
+{% block content %}
+{% set f = form %}
+<section class="page-heading">
+    <p class="eyebrow">{% if event %}Редакция{% else %}Ново събитие{% endif %}</p>
+    <h1>{% if event %}Редактирай събитието{% else %}Организирай безплатна среща{% endif %}</h1>
+    <p class="muted">Само публични места. Събитията в платформата са безплатни и без кредити.</p>
+</section>
+
+<form method="post" class="form card form--wide">
+    {{ csrf_field() }}
+    <div class="field">
+        <label for="title">Заглавие</label>
+        <input type="text" id="title" name="title" required maxlength="140" value="{{ f.title or '' }}"
+               placeholder="Например: Безплатна фотографска работилница">
+    </div>
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" rows="5" required maxlength="3000">{{ f.description or '' }}</textarea>
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label for="category_id">Категория</label>
+            <select id="category_id" name="category_id">
+                <option value="">Без категория</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if f.category_id == category.id %}selected{% endif %}>
+                        {{ category.icon }} {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="initiative">Инициатива</label>
+            <select id="initiative" name="initiative">
+                {% for value, label in INITIATIVES.items() %}
+                    <option value="{{ value }}" {% if f.initiative == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="field">
+        <label for="group_id">Общност <span class="muted">(по желание)</span></label>
+        <select id="group_id" name="group_id">
+            <option value="">Без общност</option>
+            {% for group in groups %}
+                <option value="{{ group.id }}" {% if f.group_id == group.id %}selected{% endif %}>{{ group.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label for="event_date">Дата</label>
+            <input type="date" id="event_date" name="event_date" required value="{{ f.event_date or '' }}">
+        </div>
+        <div class="field">
+            <label for="start_time">Начален час</label>
+            <input type="time" id="start_time" name="start_time" required value="{{ f.start_time or '18:00' }}">
+        </div>
+        <div class="field">
+            <label for="end_time">Краен час</label>
+            <input type="time" id="end_time" name="end_time" required value="{{ f.end_time or '19:30' }}">
+        </div>
+    </div>
+    <div class="field-row">
+        <div class="field">
+            <label for="venue_type">Вид място</label>
+            <select id="venue_type" name="venue_type">
+                {% for value, label in VENUE_TYPES.items() %}
+                    <option value="{{ value }}" {% if f.venue_type == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="venue_name">Публично място</label>
+            <input type="text" id="venue_name" name="venue_name" required maxlength="160"
+                   value="{{ f.venue_name or '' }}" placeholder="Например: Регионална библиотека „Дора Габе“">
+            <p class="hint">Не въвеждай домашен адрес.</p>
+        </div>
+    </div>
+    <div class="field">
+        <label for="capacity">Брой места</label>
+        <input type="number" id="capacity" name="capacity" min="1" max="500" value="{{ f.capacity or 20 }}">
+    </div>
+    <div class="callout callout--info">
+        Събитието е безплатно. Ако си непълнолетен, можеш да организираш само онлайн събитие.
+    </div>
+    <div class="button-row">
+        <button class="button button--primary" type="submit">
+            {% if event %}Запази промените{% else %}Публикувай събитието{% endif %}
+        </button>
+        <a class="button button--secondary" href="{{ url_for('events.detail', event_id=event.id) if event else url_for('events.index') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

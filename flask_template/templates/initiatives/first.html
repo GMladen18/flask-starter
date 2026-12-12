@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, event_card, rating_summary %}
+{% block title %}Първа възможност{% endblock %}
+{% block description %}Безплатна помощ за ученици и млади хора в Добрич — CV, мотивационно писмо, интервю, портфолио и кариерна ориентация.{% endblock %}
+{% block body_class %}initiative-page initiative-first{% endblock %}
+
+{% block content %}
+<section class="initiative-hero initiative-hero--blue">
+    <div>
+        <p class="eyebrow">Обществена инициатива · Добрич</p>
+        <h1>Първа възможност</h1>
+        <p class="initiative-hero__lead">
+            Практични умения за първите стъпки към работата. Доброволци с опит помагат с CV,
+            мотивационно писмо, интервю и портфолио. Безплатно и без обещания за работа.
+        </p>
+        <div class="button-row">
+            <a class="button button--primary" href="#mentee-form">Търся помощ</a>
+            <a class="button button--secondary" href="{{ url_for('initiatives.mentor_profile') }}">Стани ментор</a>
+        </div>
+    </div>
+    <div class="initiative-hero__panel">
+        <span class="initiative-hero__icon" aria-hidden="true">↗</span>
+        <p><strong>Менторите са доброволци</strong><br>Показваме техния опит и квалификация. Не сме работодател или сертифицирана кариерна агенция.</p>
+    </div>
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Теми</p>
+        <h2>С какво може да помогнем</h2>
+    </header>
+    <div class="topic-grid">
+        {% for topic in topics %}
+            <span class="topic-chip">{{ topic }}</span>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Ментори</p>
+            <h2>Доброволци с опит</h2>
+        </div>
+        <a class="button button--secondary button--small" href="{{ url_for('initiatives.mentor_profile') }}">Създай менторски профил</a>
+    </header>
+    {% if mentors %}
+        <div class="card-grid">
+            {% for mentor in mentors %}
+                <article class="card mentor-card">
+                    <div class="person-mini person-mini--large">
+                        {{ avatar(mentor, 'avatar--medium') }}
+                        <div>
+                            <h3><a href="{{ url_for('profiles.detail', user_id=mentor.user_id) }}">{{ mentor|display_name }}</a></h3>
+                            <p class="small muted">{{ mentor.headline }}</p>
+                        </div>
+                    </div>
+                    {% if mentor.is_verified %}
+                        <span class="badge badge--verified">Проверен от администратор</span>
+                    {% else %}
+                        <span class="badge badge--soft">Чака проверка</span>
+                    {% endif %}
+                    {{ rating_summary(mentor.rating, mentor.review_count) }}
+                    <p><strong>Специалност:</strong> {{ mentor.specialization }}</p>
+                    <p class="small">{{ mentor.experience|truncate(220) }}</p>
+                    {% if mentor.qualifications %}
+                        <p class="small muted"><strong>Квалификация:</strong> {{ mentor.qualifications }}</p>
+                    {% endif %}
+                    <p class="small muted"><strong>Наличност:</strong> {{ mentor.availability or 'по договаряне' }}</p>
+                    <a class="text-link" href="{{ url_for('profiles.detail', user_id=mentor.user_id) }}">Виж профила <span aria-hidden="true">→</span></a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h2>Още няма проверени ментори</h2>
+            <p>Ако имаш професионален опит и желание да помогнеш, създай менторски профил. Администратор ще провери данните.</p>
+            <a class="button button--primary" href="{{ url_for('initiatives.mentor_profile') }}">Стани ментор</a>
+        </div>
+    {% endif %}
+</section>
+
+<div class="two-column">
+    <section class="card" id="mentee-form">
+        <p class="eyebrow">За ученици и млади хора</p>
+        <h2>Търся ментор или обратна връзка</h2>
+        <p class="muted">Опиши с какво имаш нужда от помощ. Ако искаш обратна връзка за CV или портфолио, добави публичен линк.</p>
+        {% if current_user %}
+            <form method="post" action="{{ url_for('initiatives.request_help', initiative='first') }}" class="form">
+                {{ csrf_field() }}
+                <div class="field">
+                    <label for="first-type">Вид помощ</label>
+                    <select id="first-type" name="request_type" required>
+                        <option value="mentee">Търся ментор</option>
+                        <option value="feedback">Искам обратна връзка за CV или портфолио</option>
+                        <option value="organizer">Искам да организирам работилница</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="first-topic">Тема</label>
+                    <input type="text" id="first-topic" name="topic" list="first-topics-list" required
+                           placeholder="Например: подготовка за интервю">
+                    <datalist id="first-topics-list">
+                        {% for topic in topics %}<option value="{{ topic }}">{% endfor %}
+                    </datalist>
+                </div>
+                <div class="field">
+                    <label for="first-details">Разкажи повече</label>
+                    <textarea id="first-details" name="details" rows="4" maxlength="2000"
+                              placeholder="Къде си в момента, какво си опитал, какво ти е трудно..."></textarea>
+                </div>
+                <div class="field">
+                    <label for="first-link">Линк към CV или портфолио <span class="muted">(по желание)</span></label>
+                    <input type="url" id="first-link" name="attachment_url" maxlength="500"
+                           placeholder="https://...">
+                    <p class="hint">Само публичен линк. Не качвай документи с лични данни.</p>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="first-format">Формат</label>
+                        <select id="first-format" name="preferred_format">
+                            <option value="online">Онлайн</option>
+                            <option value="in_person">Присъствено на публично място</option>
+                            <option value="both">И двете</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="first-availability">Кога е удобно</label>
+                        <input type="text" id="first-availability" name="availability" maxlength="300"
+                               placeholder="След 17:00 в делници">
+                    </div>
+                </div>
+                <button class="button button--primary button--wide" type="submit">Изпрати заявка</button>
+            </form>
+        {% else %}
+            <p>За да изпратиш заявка, влез в профила си.</p>
+            <a class="button button--primary" href="{{ url_for('auth.login', next=request.path) }}">Влез</a>
+            <a class="button button--secondary" href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+    </section>
+
+    <section class="card">
+        <p class="eyebrow">За професионалисти</p>
+        <h2>Стани доброволен ментор</h2>
+        <p class="muted">Покажи своя опит и специализация. Менторството е доброволно и не те прави служител или сертифициран кариерен консултант.</p>
+        <ul class="check-list">
+            <li>Попълни реален опит и квалификация.</li>
+            <li>Администратор проверява профила.</li>
+            <li>Можеш да помагаш онлайн или на публично място.</li>
+            <li>Не обещавай работа или сертификат.</li>
+        </ul>
+        <a class="button button--secondary button--wide" href="{{ url_for('initiatives.mentor_profile') }}">Отвори менторския профил</a>
+    </section>
+</div>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Отворени заявки</p>
+        <h2>Младежи, които търсят помощ</h2>
+    </header>
+    {% if requests %}
+        <div class="list-stack">
+            {% for item in requests %}
+                <article class="card list-row">
+                    <div>
+                        <span class="badge badge--soft">{{ REQUEST_TYPES[item.request_type] }}</span>
+                        <h3 class="list-row__title">{{ item.topic }}</h3>
+                        <p class="small muted">{{ FORMATS[item.preferred_format] }} · {{ item.availability or 'по договаряне' }}</p>
+                    </div>
+                    <span class="pill pill--soft">{{ INITIATIVE_REQUEST_STATUSES[item.status] }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">В момента няма отворени заявки.</p>
+    {% endif %}
+</section>
+
+{% if initiative_events %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Събития</p>
+        <h2>Работилници за първа работа</h2>
+    </header>
+    <div class="event-grid">
+        {% for event in initiative_events %}
+            {{ event_card(event) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<div class="callout callout--warning">
+    <strong>Важно:</strong> менторите са доброволци. Платформата не гарантира работа, стаж или сертификат и не представя менторите за сертифицирани кариерни консултанти. Винаги проверявай показания опит.
+</div>
+{% endblock %}

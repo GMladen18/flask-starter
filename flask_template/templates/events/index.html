@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import event_card %}
+{% block title %}Събития{% endblock %}
+{% block body_class %}events-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Срещаме се на живо</p>
+        <h1>Безплатни събития в Добрич</h1>
+        <p class="muted">Работилници, разговорни клубове и срещи на публични места. Без кредити и без такси.</p>
+    </div>
+    {% if current_user %}
+        <a class="button button--primary" href="{{ url_for('events.new') }}">Организирай събитие</a>
+    {% else %}
+        <a class="button button--primary" href="{{ url_for('auth.login', next=request.path) }}">Влез, за да организираш</a>
+    {% endif %}
+</section>
+
+<form class="filter-bar card" method="get" action="{{ url_for('events.index') }}" aria-label="Филтри за събития">
+    <div class="filter-bar__search">
+        <label class="visually-hidden" for="q">Търси събитие</label>
+        <input type="search" id="q" name="q" value="{{ filters.q }}" placeholder="Търси работилница, място или тема...">
+        <button class="button button--primary" type="submit">Търси</button>
+    </div>
+    <div class="filter-grid">
+        <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Всички</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if filters.category == category.id %}selected{% endif %}>
+                        {{ category.icon }} {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="date">Дата</label>
+            <input type="date" id="date" name="date" value="{{ filters.date }}">
+        </div>
+        <div class="field">
+            <label for="initiative">Инициатива</label>
+            <select id="initiative" name="initiative">
+                <option value="">Всички</option>
+                {% for value, label in INITIATIVES.items() if value %}
+                    <option value="{{ value }}" {% if filters.initiative == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="filter-bar__actions">
+        <span class="small muted">{{ events|length }} предстоящи събития</span>
+        <div class="button-row">
+            <a class="button button--ghost button--small" href="{{ url_for('events.index') }}">Изчисти</a>
+            <button class="button button--secondary button--small" type="submit">Приложи филтрите</button>
+        </div>
+    </div>
+</form>
+
+{% if events %}
+    <div class="event-grid section section--compact">
+        {% for event in events %}
+            {{ event_card(event) }}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <p class="eyebrow">Няма резултати</p>
+        <h2>Не намерихме предстоящи събития</h2>
+        <p>Опитай с друга дата или категория. Можеш и сам да организираш безплатна работилница.</p>
+        <a class="button button--primary" href="{{ url_for('events.new') }}">Организирай събитие</a>
+    </div>
+{% endif %}
+{% endblock %}

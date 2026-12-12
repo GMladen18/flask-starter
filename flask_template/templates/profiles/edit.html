@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Редакция на профил{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+{% set f = form if form else profile %}
+<section class="page-heading">
+    <p class="eyebrow">Твоят профил</p>
+    <h1>Редактирай профила</h1>
+    <p class="muted">Това виждат другите участници. Имейлът и годината на раждане не се показват публично.</p>
+</section>
+
+<div class="two-column">
+    <form method="post" class="form card">
+        {{ csrf_field() }}
+        <div class="field-row">
+            <div class="field">
+                <label for="first_name">Име</label>
+                <input type="text" id="first_name" name="first_name" required value="{{ f.first_name }}">
+            </div>
+            <div class="field">
+                <label for="last_name">Фамилия</label>
+                <input type="text" id="last_name" name="last_name" required value="{{ f.last_name }}">
+            </div>
+        </div>
+        <div class="field">
+            <label for="avatar_url">Адрес на профилна снимка <span class="muted">(по желание)</span></label>
+            <input type="url" id="avatar_url" name="avatar_url" value="{{ f.avatar_url or '' }}"
+                   placeholder="https://...">
+            <p class="hint">Използвай снимка, която имаш право да показваш. Ако полето е празно, показваме инициали.</p>
+        </div>
+        <div class="field">
+            <label for="bio">Кратко представяне</label>
+            <textarea id="bio" name="bio" rows="5" maxlength="1500">{{ f.bio or '' }}</textarea>
+            <p class="hint">Кой си, какво обичаш да правиш и как искаш да помагаш.</p>
+        </div>
+        <div class="field">
+            <label for="interests">Интереси</label>
+            <input type="text" id="interests" name="interests" maxlength="500" value="{{ f.interests or '' }}"
+                   placeholder="фотография, езици, готвене">
+            <p class="hint">Разделяй с запетая. Използваме ги за съвпадения.</p>
+        </div>
+        <div class="field-row">
+            <div class="field">
+                <label for="preferred_format">Предпочитан формат</label>
+                <select id="preferred_format" name="preferred_format">
+                    {% for value, label in FORMATS.items() %}
+                        <option value="{{ value }}" {% if f.preferred_format == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="availability_slot">Кога си свободен</label>
+                <select id="availability_slot" name="availability_slot">
+                    {% for value, label in AVAILABILITY_SLOTS.items() %}
+                        <option value="{{ value }}" {% if f.availability_slot == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="field">
+            <label for="availability">Свободни часове</label>
+            <input type="text" id="availability" name="availability" maxlength="300"
+                   value="{{ f.availability or '' }}" placeholder="Например: делници след 18:00, събота сутрин">
+        </div>
+        <div class="field">
+            <label for="birth_year">Година на раждане <span class="muted">(по желание)</span></label>
+            <input type="number" id="birth_year" name="birth_year" min="1900" max="2026"
+                   value="{{ f.birth_year or '' }}">
+            <p class="hint">Използва се само за правилата за непълнолетни. Не се показва публично.</p>
+        </div>
+        <div class="button-row">
+            <button class="button button--primary" type="submit">Запази промените</button>
+            <a class="button button--secondary" href="{{ url_for('profiles.me') }}">Отказ</a>
+        </div>
+    </form>
+
+    <aside class="card profile-preview">
+        <p class="eyebrow">Преглед</p>
+        {{ avatar(profile, 'avatar--large') }}
+        <h2>{{ profile.first_name }} {{ profile.last_name }}</h2>
+        <p class="muted">{{ CITY }} · {{ FORMATS[profile.preferred_format] }}</p>
+        <p>{{ profile.bio or 'Добави кратко представяне, за да те опознаят.' }}</p>
+        <div class="callout callout--info small">
+            Ако смениш годината на раждане и станеш непълнолетен, профилът автоматично получава ограничена видимост.
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Менторски профил{% endblock %}
+{% block body_class %}initiative-page initiative-first{% endblock %}
+
+{% block content %}
+{% set f = form %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('initiatives.first') }}">Първа възможност</a>
+    <span aria-hidden="true">/</span>
+    <span>Менторски профил</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Доброволно менторство</p>
+    <h1>Менторски профил</h1>
+    <p class="muted">Покажи реален опит и специализация. Профилът се показва в „Първа възможност“ след проверка от администратор.</p>
+</section>
+
+{% if mentor %}
+    <div class="callout {% if mentor.is_verified %}callout--success{% else %}callout--info{% endif %}">
+        {% if mentor.is_verified %}
+            Профилът е проверен от администратор. Показва се публично.
+        {% else %}
+            Профилът чака проверка. Можеш да редактираш данните по всяко време.
+        {% endif %}
+    </div>
+{% endif %}
+
+<form method="post" class="form card form--wide">
+    {{ csrf_field() }}
+    <div class="field">
+        <label for="headline">Кратко заглавие</label>
+        <input type="text" id="headline" name="headline" required maxlength="160" value="{{ f.headline or '' }}"
+               placeholder="Например: HR специалист с 8 години опит">
+    </div>
+    <div class="field">
+        <label for="specialization">Специалност</label>
+        <input type="text" id="specialization" name="specialization" required maxlength="300"
+               value="{{ f.specialization or '' }}" placeholder="Например: CV, интервю, кариерна ориентация">
+    </div>
+    <div class="field">
+        <label for="experience">Опит</label>
+        <textarea id="experience" name="experience" rows="5" required maxlength="1500">{{ f.experience or '' }}</textarea>
+        <p class="hint">Опиши реалния си професионален опит. Не обещавай работа или сертификат.</p>
+    </div>
+    <div class="field">
+        <label for="qualifications">Квалификация и обучение</label>
+        <textarea id="qualifications" name="qualifications" rows="3" maxlength="1000">{{ f.qualifications or '' }}</textarea>
+        <p class="hint">Курсове, сертификати, образование — само ако са истински.</p>
+    </div>
+    <div class="field">
+        <label for="availability">Наличност</label>
+        <input type="text" id="availability" name="availability" maxlength="300" value="{{ f.availability or '' }}"
+               placeholder="Например: събота сутрин, онлайн след 18:00">
+    </div>
+    <div class="callout callout--warning">
+        Менторът е доброволец. Платформата не е работодател и не гарантира работа, стаж или сертификат.
+    </div>
+    <div class="button-row">
+        <button class="button button--primary" type="submit">Запази профила</button>
+        <a class="button button--secondary" href="{{ url_for('initiatives.first') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<section class="auth-layout">
+    <div class="auth-card card">
+        <p class="eyebrow">Добре дошъл отново</p>
+        <h1>Влез в профила си</h1>
+        <p class="muted">За да изпращаш заявки, да пишеш съобщения и да използваш кредитите си.</p>
+        <form method="post" class="form">
+            {{ csrf_field() }}
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <div class="field">
+                <label for="email">Имейл</label>
+                <input type="email" id="email" name="email" autocomplete="email" required
+                       placeholder="пример@dobrich.bg">
+            </div>
+            <div class="field">
+                <label for="password">Парола</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="button button--primary button--wide" type="submit">Влез</button>
+        </form>
+        <p class="auth-switch">Още нямаш профил? <a href="{{ url_for('auth.register') }}">Създай профил</a></p>
+    </div>
+    <aside class="auth-aside">
+        <p class="eyebrow">Сигурност</p>
+        <h2>Твоите данни остават при теб</h2>
+        <ul class="check-list">
+            <li>Паролата се пази само в защитен вид.</li>
+            <li>Имейлът ти не се показва публично.</li>
+            <li>Можеш да изтриеш профила си по всяко време.</li>
+            <li>Не показваме лични адреси — само публични места.</li>
+        </ul>
+    </aside>
+</section>
+{% endblock %}

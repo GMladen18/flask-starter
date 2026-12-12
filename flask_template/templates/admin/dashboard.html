@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Само за администратори</p>
+        <h1>Административен панел</h1>
+        <p class="muted">Всички действия се проверяват на сървъра. Промените се записват в базата.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('admin.report_list') }}">Отворени доклади: {{ stats.open_reports }}</a>
+</section>
+
+<div class="dashboard-grid dashboard-grid--four">
+    <article class="card metric-card"><p class="eyebrow">Участници</p><strong class="metric">{{ stats.users }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Активни обяви</p><strong class="metric">{{ stats.offers }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Проведени обучения</p><strong class="metric">{{ stats.lessons }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Предстоящи събития</p><strong class="metric">{{ stats.events }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Общности</p><strong class="metric">{{ stats.groups }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Съобщения</p><strong class="metric">{{ stats.messages }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Издадени кредити</p><strong class="metric">{{ stats.credits }}</strong></article>
+    <article class="card metric-card"><p class="eyebrow">Доклади за преглед</p><strong class="metric">{{ stats.open_reports }}</strong></article>
+</div>
+
+<nav class="admin-nav" aria-label="Административни раздели">
+    <a class="card admin-nav__link" href="{{ url_for('admin.user_list') }}">Потребители</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.offer_list') }}">Обяви</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.report_list') }}">Доклади</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.category_list') }}">Категории</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.initiative_list') }}">Инициативи</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.event_list') }}">Събития</a>
+    <a class="card admin-nav__link" href="{{ url_for('admin.mentor_list') }}">Ментори</a>
+</nav>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Последни</p>
+        <h2>Нови доклади</h2>
+    </header>
+    {% if latest_reports %}
+        <div class="list-stack">
+            {% for report in latest_reports %}
+                <article class="card list-row">
+                    <div>
+                        <span class="badge badge--{{ report.status }}">{{ REPORT_STATUSES[report.status] }}</span>
+                        <strong>{{ REPORT_REASONS[report.reason] }}</strong>
+                        <p class="small muted">от {{ report.reporter_first_name }} {{ report.reporter_last_name }} · {{ report.created_at|datetime_bg }}</p>
+                    </div>
+                    <a class="button button--secondary button--small" href="{{ url_for('admin.report_list') }}">Прегледай</a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Няма доклади.</p>
+    {% endif %}
+</section>
+{% endblock %}

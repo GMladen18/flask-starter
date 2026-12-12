@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Моите кредити{% endblock %}
+{% block body_class %}credits-page{% endblock %}
+
+{% block content %}
+<section class="credit-hero card">
+    <div>
+        <p class="eyebrow">Вътрешна валута</p>
+        <h1>Моите кредити</h1>
+        <p class="muted">Кредитите не са пари. Те само помагат обменът на знания да е честен и записан.</p>
+    </div>
+    <div class="credit-balance">
+        <span class="credit-balance__label">Баланс</span>
+        <strong>{{ balance }}</strong>
+        <span class="credit-balance__unit">{{ 'кредит' if balance == 1 else 'кредита' }}</span>
+    </div>
+</section>
+
+<div class="dashboard-grid dashboard-grid--three">
+    <article class="card metric-card">
+        <p class="eyebrow">Спечелени</p>
+        <strong class="metric">{{ totals.earned }}</strong>
+        <p class="small muted">от проведени обучения</p>
+    </article>
+    <article class="card metric-card">
+        <p class="eyebrow">Използвани</p>
+        <strong class="metric">{{ totals.spent }}</strong>
+        <p class="small muted">за нови уроци</p>
+    </article>
+    <article class="card metric-card">
+        <p class="eyebrow">Правило</p>
+        <strong class="metric">1</strong>
+        <p class="small muted">кредит се прехвърля при проведено обучение</p>
+    </article>
+</div>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">История</p>
+        <h2>Всяка транзакция</h2>
+        <p class="muted">Всяка промяна е записана. Не можеш сам да добавяш кредити.</p>
+    </header>
+    {% if transactions %}
+        <div class="table-wrap card">
+            <table>
+                <caption class="visually-hidden">История на кредитните транзакции</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Дата</th>
+                        <th scope="col">Вид</th>
+                        <th scope="col">Описание</th>
+                        <th scope="col">Сума</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in transactions %}
+                        <tr>
+                            <td>{{ item.created_at|datetime_bg }}</td>
+                            <td>{{ CREDIT_KINDS[item.kind] }}</td>
+                            <td>
+                                {{ item.description }}
+                                {% if item.lesson_id %}
+                                    · <a href="{{ url_for('lessons.detail', lesson_id=item.lesson_id) }}">обучение</a>
+                                {% endif %}
+                            </td>
+                            <td class="amount {% if item.amount > 0 %}amount--plus{% else %}amount--minus{% endif %}">
+                                {% if item.amount > 0 %}+{% endif %}{{ item.amount }}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h2>Още няма транзакции</h2>
+            <p>Когато проведеш обучение или заявиш урок, историята ще се появи тук.</p>
+            <a class="button button--primary" href="{{ url_for('offers.index') }}">Разгледай умения</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="card rules-card">
+    <h2>Как работят кредитите</h2>
+    <ul class="check-list">
+        <li>Всеки нов профил получава 2 начални кредита.</li>
+        <li>Когато обучението бъде отбелязано като проведено, преподавателят получава кредит, а ученикът плаща.</li>
+        <li>Ако ученикът няма достатъчно кредити, обучението не може да приключи и балансът не става отрицателен.</li>
+        <li>Едно обучение може да бъде платено само веднъж.</li>
+        <li>Обученията в обществените инициативи и събитията са без кредити.</li>
+        <li>Корекции се правят само от администратор и винаги се записват.</li>
+    </ul>
+</section>
+{% endblock %}

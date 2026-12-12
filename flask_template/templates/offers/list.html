@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import offer_card %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block body_class %}offers-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Обмени умение · Добрич</p>
+        <h1>{{ heading }}</h1>
+        <p class="muted">
+            {% if forced_kind == 'teach' %}
+                Хора, които могат да ти помогнат да научиш нещо ново.
+            {% elif forced_kind == 'learn' %}
+                Хора, които търсят учител. Може би точно ти можеш да помогнеш.
+            {% else %}
+                Открий умение, което ти е интересно, или предложи своето.
+            {% endif %}
+        </p>
+    </div>
+    <a class="button button--primary" href="{{ url_for('offers.new', kind=forced_kind or 'teach') }}">Публикувай обява</a>
+</section>
+
+<form class="filter-bar card" method="get" action="{{ request.path }}" aria-label="Филтри за обяви">
+    {% if forced_kind %}
+        <input type="hidden" name="kind" value="{{ forced_kind }}">
+    {% endif %}
+    <div class="filter-bar__search">
+        <label class="visually-hidden" for="q">Търси</label>
+        <input type="search" id="q" name="q" value="{{ filters.query }}" placeholder="Търси умение, име или дума...">
+        <button class="button button--primary" type="submit">Търси</button>
+    </div>
+    <div class="filter-grid">
+        {% if not forced_kind %}
+            <div class="field">
+                <label for="kind">Тип обява</label>
+                <select id="kind" name="kind">
+                    <option value="">Всички</option>
+                    {% for value, label in KINDS.items() %}
+                        <option value="{{ value }}" {% if filters.kind == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        {% endif %}
+        <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Всички</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if filters.category_id == category.id %}selected{% endif %}>
+                        {{ category.icon }} {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="format">Формат</label>
+            <select id="format" name="format">
+                <option value="">Всички</option>
+                {% for value, label in FORMATS.items() if value != 'both' %}
+                    <option value="{{ value }}" {% if filters.format == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="level">Ниво</label>
+            <select id="level" name="level">
+                <option value="">Всички</option>
+                {% for value, label in LEVELS.items() %}
+                    <option value="{{ value }}" {% if filters.level == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="availability">Наличност</label>
+            <select id="availability" name="availability">
+                <option value="">Всички</option>
+                {% for value, label in AVAILABILITY_SLOTS.items() %}
+                    <option value="{{ value }}" {% if filters.availability_slot == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="initiative">Инициатива</label>
+            <select id="initiative" name="initiative">
+                <option value="">Всички</option>
+                {% for value, label in INITIATIVES.items() if value %}
+                    <option value="{{ value }}" {% if filters.initiative == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="sort">Подреди</label>
+            <select id="sort" name="sort">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Най-нови</option>
+                <option value="popular" {% if filters.sort == 'popular' %}selected{% endif %}>Най-популярни</option>
+                <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Най-висок рейтинг</option>
+                <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Най-стари</option>
+            </select>
+        </div>
+    </div>
+    <div class="filter-bar__actions">
+        <span class="small muted">{{ offers|length }} намерени обяви</span>
+        <div class="button-row">
+            <a class="button button--ghost button--small" href="{{ request.path }}{% if forced_kind %}?kind={{ forced_kind }}{% endif %}">Изчисти</a>
+            <button class="button button--secondary button--small" type="submit">Приложи филтрите</button>
+        </div>
+    </div>
+</form>
+
+{% if offers %}
+    <div class="card-grid section section--compact">
+        {% for offer in offers %}
+            {{ offer_card(offer) }}
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <p class="eyebrow">Няма резултати</p>
+        <h2>Не намерихме обяви по тези филтри</h2>
+        <p>Опитай с по-широко търсене или публикувай това, което търсиш.</p>
+        <div class="button-row">
+            <a class="button button--primary" href="{{ url_for('offers.new', kind='learn') }}">Публикувай „Искам да науча“</a>
+            <a class="button button--secondary" href="{{ request.path }}">Изчисти филтрите</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

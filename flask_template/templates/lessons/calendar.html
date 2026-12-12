@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}Календар{% endblock %}
+{% block body_class %}calendar-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Твоите обучения</p>
+        <h1>Календар</h1>
+        <p class="muted">Потвърдените и проведените обучения, подредени по ден.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('lessons.requests_list') }}">Заявки</a>
+</section>
+
+<div class="calendar card">
+    <header class="calendar__header">
+        <a class="button button--ghost button--small" href="{{ url_for('lessons.calendar', month=prev_label) }}"
+           aria-label="Предишен месец">←</a>
+        <h2>{{ month_label }}</h2>
+        <a class="button button--ghost button--small" href="{{ url_for('lessons.calendar', month=next_label) }}"
+           aria-label="Следващ месец">→</a>
+    </header>
+    <div class="calendar__grid">
+        {% for day_name in weekdays %}
+            <div class="calendar__weekday" role="columnheader">{{ day_name[:3] }}</div>
+        {% endfor %}
+        {% for week in calendar_weeks %}
+            {% for day in week %}
+                {% if day %}
+                    <div class="calendar__day {% if day.is_today %}calendar__day--today{% endif %}">
+                        <span class="calendar__number">{{ day.day }}</span>
+                        {% for lesson in day.lessons %}
+                            <a class="calendar__event calendar__event--{{ lesson.status }}"
+                               href="{{ url_for('lessons.detail', lesson_id=lesson.id) }}">
+                                <span class="small">{{ lesson.start_time|time_bg }}</span>
+                                {{ lesson.title|truncate(34) }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="calendar__day calendar__day--empty" aria-hidden="true"></div>
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Наближава</p>
+        <h2>Предстоящи обучения</h2>
+    </header>
+    {% if upcoming %}
+        <div class="list-stack">
+            {% for lesson in upcoming %}
+                <a class="card list-row list-row--link" href="{{ url_for('lessons.detail', lesson_id=lesson.id) }}">
+                    <div>
+                        <strong>{{ lesson.title }}</strong>
+                        <p class="small muted">
+                            {{ lesson.lesson_date|date_weekday }} · {{ lesson.start_time|time_bg }}
+                            · {{ FORMATS[lesson.format] }}
+                            {% if lesson.place %} · {{ lesson.place }}{% endif %}
+                        </p>
+                    </div>
+                    <span class="badge badge--confirmed">{{ LESSON_STATUSES[lesson.status] }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">Няма потвърдени предстоящи обучения. Приеми заявка или заяви нов урок.</p>
+    {% endif %}
+</section>
+{% endblock %}
