@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Настройки{% endblock %}
+{% block body_class %}settings-page{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">Твоят профил</p>
+    <h1>Настройки</h1>
+    <p class="muted">Управлявай видимостта, съобщенията, достъпността и данните си.</p>
+</section>
+
+<div class="two-column">
+    <div class="stack">
+        <form method="post" class="form card">
+            {{ csrf_field() }}
+            <h2>Поверителност и достъпност</h2>
+            <label class="check">
+                <input type="checkbox" name="profile_public" {% if current_user.profile_public %}checked{% endif %}>
+                <span><strong>Публичен профил.</strong> Другите виждат представянето, интересите и наличността ти.</span>
+            </label>
+            <label class="check">
+                <input type="checkbox" name="show_availability" {% if current_user.show_availability %}checked{% endif %}>
+                <span><strong>Показвай наличността ми.</strong> Можеш да я скриеш, без да губиш обявите си.</span>
+            </label>
+            <label class="check">
+                <input type="checkbox" name="allow_messages" {% if current_user.allow_messages %}checked{% endif %}>
+                <span><strong>Разреши съобщения от други участници.</strong> Съобщенията от блокирани хора остават блокирани.</span>
+            </label>
+            <label class="check">
+                <input type="checkbox" name="simple_mode" {% if current_user.simple_mode %}checked{% endif %}>
+                <span><strong>Опростен режим по подразбиране.</strong> По-голям текст и по-малко декорации.</span>
+            </label>
+            <div class="field">
+                <label for="text_size">Размер на текста</label>
+                <select id="text_size" name="text_size">
+                    {% for value, label in TEXT_SIZES.items() %}
+                        <option value="{{ value }}" {% if current_user.text_size == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button class="button button--primary" type="submit">Запази настройките</button>
+        </form>
+
+        <form method="post" action="{{ url_for('profiles.change_password') }}" class="form card">
+            {{ csrf_field() }}
+            <h2>Смяна на парола</h2>
+            <div class="field">
+                <label for="current_password">Текуща парола</label>
+                <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label for="new_password">Нова парола</label>
+                    <input type="password" id="new_password" name="new_password" minlength="8" required autocomplete="new-password">
+                </div>
+                <div class="field">
+                    <label for="new_password_again">Нова парола отново</label>
+                    <input type="password" id="new_password_again" name="new_password_again" minlength="8" required autocomplete="new-password">
+                </div>
+            </div>
+            <button class="button button--secondary" type="submit">Смени паролата</button>
+        </form>
+
+        <section class="card">
+            <h2>Блокирани участници</h2>
+            {% if blocked_people %}
+                <div class="list-stack">
+                    {% for person in blocked_people %}
+                        <div class="list-row">
+                            <div>
+                                <strong>{{ person.first_name }} {{ person.last_name }}</strong>
+                                <p class="small muted">{{ person.bio|truncate(80) }}</p>
+                            </div>
+                            <form method="post" action="{{ url_for('profiles.unblock', user_id=person.id) }}">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="next" value="{{ request.path }}">
+                                <button class="button button--small button--secondary" type="submit">Премахни</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="muted">Няма блокирани участници.</p>
+            {% endif %}
+            <p class="small muted">Можеш да блокираш участник от неговия профил.</p>
+        </section>
+    </div>
+
+    <aside class="stack">
+        <section class="card">
+            <h2>Достъпност</h2>
+            <p>Използвай опростения режим с големи бутони и по-малко елементи. Размерът на текста може да се сменя и от менюто „Aa“ в горната лента.</p>
+            <div class="button-row">
+                <a class="button button--small button--secondary" href="{{ url_for('main.set_text_size', size='large', next=request.path) }}">По-голям текст</a>
+                <a class="button button--small button--secondary" href="{{ url_for('main.set_text_size', size='xlarge', next=request.path) }}">Много голям</a>
+            </div>
+            <p class="small muted"><a href="{{ url_for('sign_language.index') }}">Курс по жестов език с видео, субтитри и транскрипции →</a></p>
+        </section>
+
+        <section class="card">
+            <h2>Твоите данни</h2>
+            <p>Можеш да изтриеш профила и личните си данни. Действието е окончателно.</p>
+            <p class="small"><a href="{{ url_for('main.privacy') }}">Политика за поверителност</a> · <a href="{{ url_for('main.terms') }}">Условия</a></p>
+            <details class="danger-zone">
+                <summary>Изтрий профила</summary>
+                <form method="post" action="{{ url_for('profiles.delete_account') }}" class="form"
+                      data-confirm="Това е окончателно. Наистина ли да изтриеш профила си?">
+                    {{ csrf_field() }}
+                    <div class="field">
+                        <label for="delete_password">Въведи паролата си за потвърждение</label>
+                        <input type="password" id="delete_password" name="password" required autocomplete="current-password">
+                    </div>
+                    <button class="button button--danger" type="submit">Изтрий профила и данните</button>
+                </form>
+            </details>
+        </section>
+    </aside>
+</div>
+{% endblock %}

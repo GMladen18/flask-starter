@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{% if group %}Редакция на общност{% else %}Нова общност{% endif %}{% endblock %}
+{% block body_class %}groups-page{% endblock %}
+
+{% block content %}
+{% set f = form %}
+<section class="page-heading">
+    <p class="eyebrow">{% if group %}Редакция{% else %}Нова група{% endif %}</p>
+    <h1>{% if group %}Редактирай общността{% else %}Създай общност{% endif %}</h1>
+    <p class="muted">Групите помагат на хора с общ интерес да се намерят и да организират срещи.</p>
+</section>
+
+<form method="post" class="form card form--wide">
+    {{ csrf_field() }}
+    <div class="field">
+        <label for="name">Име на общността</label>
+        <input type="text" id="name" name="name" required maxlength="100" value="{{ f.name or '' }}"
+               placeholder="Например: Немски език за начинаещи">
+    </div>
+    <div class="field">
+        <label for="category_id">Категория</label>
+        <select id="category_id" name="category_id">
+            <option value="">Без категория</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}" {% if f.category_id == category.id %}selected{% endif %}>
+                    {{ category.icon }} {{ category.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" rows="5" required maxlength="1500">{{ f.description or '' }}</textarea>
+    </div>
+    <div class="field">
+        <label for="meeting_info">Кога и къде се срещате</label>
+        <input type="text" id="meeting_info" name="meeting_info" maxlength="300" value="{{ f.meeting_info or '' }}"
+               placeholder="Например: всеки четвъртък 18:00, Регионална библиотека">
+        <p class="hint">Само публични места. Не публикувай домашен адрес.</p>
+    </div>
+    <div class="button-row">
+        <button class="button button--primary" type="submit">
+            {% if group %}Запази промените{% else %}Създай общността{% endif %}
+        </button>
+        <a class="button button--secondary" href="{{ url_for('groups.detail', group_id=group.id) if group else url_for('groups.index') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

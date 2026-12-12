@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, offer_card, event_card %}
+
+{% block title %}Споделяй знания в Добрич{% endblock %}
+{% block description %}Безплатна платформа в Добрич, където хората споделят умения, намират учители и си помагат. Ти знаеш нещо. Някой иска да го научи.{% endblock %}
+{% block body_class %}home-page{% endblock %}
+{% block head %}
+    <link rel="preload" as="image"
+          href="{{ url_for('static', filename='img/hero/learning.jpg') }}"
+          fetchpriority="high">
+{% endblock %}
+
+{% block content %}
+<section class="hero hero--premium" aria-labelledby="hero-heading">
+    <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
+    <div class="hero__glow hero__glow--two" aria-hidden="true"></div>
+    <div class="hero__copy">
+        <p class="eyebrow eyebrow--on-dark"><span class="eyebrow__dot" aria-hidden="true"></span> Безплатно · град Добрич</p>
+        <h1 id="hero-heading" class="hero__title">
+            Ти знаеш нещо.<br>
+            <span>Някой иска да го научи.</span>
+        </h1>
+        <p class="hero__lead">
+            Споделяй знанията си, откривай нови умения и срещай хора, от които можеш
+            да научиш нещо ново. Напълно безплатно.
+        </p>
+        <div class="hero__actions">
+            <a class="button button--lime" href="{{ url_for('offers.new', kind='teach') }}">Предложи умение</a>
+            <a class="button button--glass" href="{{ url_for('offers.index') }}">Намери какво да научиш</a>
+        </div>
+        <ul class="hero__trust" aria-label="Принципи на платформата">
+            <li><span aria-hidden="true">✓</span> Без реални пари</li>
+            <li><span aria-hidden="true">✓</span> Само публични места</li>
+            <li><span aria-hidden="true">✓</span> Ясни правила за сигурност</li>
+        </ul>
+    </div>
+    <div class="hero__visual">
+        <figure class="hero__photo-frame">
+            <img src="{{ url_for('static', filename='img/hero/learning.jpg') }}"
+                 alt="Трима души се усмихват, докато учат заедно с лаптопи"
+                 width="1400" height="933" loading="eager" fetchpriority="high">
+        </figure>
+        <div class="hero-float hero-float--match">
+            <div class="hero-float__top">
+                <span>Примерно съвпадение</span>
+                <strong>92%</strong>
+            </div>
+            <progress class="hero-float__progress" max="100" value="92" aria-label="Примерно съвпадение 92 процента">92%</progress>
+            <p>Немски <span aria-hidden="true">↔</span> Фотография</p>
+            <div class="hero-float__people" aria-label="Двама участници и още четирима">
+                <span class="avatar avatar--c1 avatar--tiny" aria-hidden="true">МИ</span>
+                <span class="avatar avatar--c3 avatar--tiny" aria-hidden="true">ГП</span>
+                <span class="hero-float__more">+4</span>
+            </div>
+        </div>
+        <div class="hero-float hero-float--trust">
+            <span class="hero-float__icon" aria-hidden="true">✓</span>
+            <span><strong>Проверен доброволец</strong><small>Публични места в Добрич</small></span>
+        </div>
+    </div>
+</section>
+
+<section data-reveal class="stats-band" aria-label="Статистика на платформата">
+    <div class="stat">
+        <strong data-count="{{ stats.users }}">{{ stats.users }}</strong>
+        <span>регистрирани участници</span>
+    </div>
+    <div class="stat">
+        <strong data-count="{{ stats.offers }}">{{ stats.offers }}</strong>
+        <span>споделени умения</span>
+    </div>
+    <div class="stat">
+        <strong data-count="{{ stats.lessons }}">{{ stats.lessons }}</strong>
+        <span>проведени обучения</span>
+    </div>
+    <div class="stat">
+        <strong data-count="{{ stats.volunteer_hours }}">{{ stats.volunteer_hours }}</strong>
+        <span>доброволчески часове</span>
+    </div>
+    <div class="stat">
+        <strong data-count="{{ stats.active_initiatives }}">{{ stats.active_initiatives }}</strong>
+        <span>активни местни инициативи</span>
+    </div>
+</section>
+
+<section data-reveal class="section" aria-labelledby="how-heading">
+    <header class="section-heading">
+        <p class="eyebrow">Как работи</p>
+        <h2 id="how-heading">Три стъпки до първия обмен</h2>
+        <p>Без сложни профили и без такси. Важното е да имаш желание да споделиш или да научиш.</p>
+    </header>
+    <ol class="steps">
+        <li class="step card">
+            <span class="step__number">01</span>
+            <h3>Сподели какво можеш</h3>
+            <p>Публикувай умение, което можеш да преподаваш — език, снимка, готвене, програмиране или просто търпение и опит.</p>
+            <a class="text-link" href="{{ url_for('offers.new', kind='teach') }}">Публикувай умение <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="step card">
+            <span class="step__number">02</span>
+            <h3>Намери човек със сходни интереси</h3>
+            <p>Търси по категория, ниво и свободно време. Системата ще ти покаже хора, с които уменията ви се допълват.</p>
+            <a class="text-link" href="{{ url_for('matches.index') if current_user else url_for('auth.login') }}">Виж съвпадения <span aria-hidden="true">→</span></a>
+        </li>
+        <li class="step card">
+            <span class="step__number">03</span>
+            <h3>Научи нещо ново и предай нататък</h3>
+            <p>Срещнете се онлайн или на публично място, научете нещо заедно и оставите отзив. Знанията продължават пътя си.</p>
+            <a class="text-link" href="{{ url_for('offers.index') }}">Разгледай обяви <span aria-hidden="true">→</span></a>
+        </li>
+    </ol>
+</section>
+
+<section data-reveal class="section section--tint" aria-labelledby="categories-heading">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Категории</p>
+            <h2 id="categories-heading">Популярни категории</h2>
+        </div>
+        <a class="button button--ghost" href="{{ url_for('offers.index') }}">Всички умения</a>
+    </header>
+    {% if categories %}
+        <div class="category-grid">
+            {% for category in categories %}
+                <a class="category-card tone-{{ category.slug|category_tone }}{% if not category.image_url %} category-card--no-image{% endif %}"
+                   href="{{ url_for('offers.index', category=category.id) }}">
+                    {% if category.image_url %}
+                        <span class="category-card__media" aria-hidden="true">
+                            <img src="{{ category.image_url|asset_url }}" alt="" loading="lazy">
+                        </span>
+                    {% endif %}
+                    <span class="category-card__icon" aria-hidden="true">{{ category.icon }}</span>
+                    <span class="category-card__name">{{ category.name }}</span>
+                    <span class="category-card__count">{{ category.offer_count|offers_label }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h3>Категориите още не са добавени</h3>
+            <p>Категориите ще се появят, когато администратор ги добави.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section data-reveal class="section" aria-labelledby="mission-heading">
+    <header class="section-heading">
+        <p class="eyebrow">Обществена мисия</p>
+        <h2 id="mission-heading">Платформа, която не спира до екрана</h2>
+        <p>Три инициативи за реална подкрепа в Добрич. Без измислени партньорства — само реални хора и публични места.</p>
+    </header>
+    <div class="initiative-grid">
+        <article class="initiative-card initiative-card--green">
+            <span class="initiative-card__icon" aria-hidden="true">◎</span>
+            <p class="eyebrow">Свързани поколения</p>
+            <h3>Дигитална подкрепа за възрастни хора</h3>
+            <p>Млади доброволци помагат със смартфон, Viber, видеоразговори, електронна поща и разпознаване на измами.</p>
+            <p class="small muted">{{ connected_open }} отворени заявки за помощ</p>
+            <a class="button button--primary button--small" href="{{ url_for('initiatives.connected') }}">Намери помощ</a>
+        </article>
+        <article class="initiative-card initiative-card--blue">
+            <span class="initiative-card__icon" aria-hidden="true">↗</span>
+            <p class="eyebrow">Първа възможност</p>
+            <h3>Първи стъпки към работата</h3>
+            <p>Помощ с CV, мотивационно писмо, интервю и портфолио от доброволци с опит. Ясно посочваме кой какъв опит има.</p>
+            <p class="small muted">{{ first_open }} отворени заявки за менторство</p>
+            <a class="button button--primary button--small" href="{{ url_for('initiatives.first') }}">Търси ментор</a>
+        </article>
+        <article class="initiative-card initiative-card--coral">
+            <span class="initiative-card__icon" aria-hidden="true">⌂</span>
+            <p class="eyebrow">Срещаме се на живо</p>
+            <h3>Безплатни работилници в Добрич</h3>
+            <p>Библиотеки, читалища, училища и обществени пространства. Публични места, ясни часове и свободни места.</p>
+            <p class="small muted">{{ local_open }} отворени местни инициативи</p>
+            <a class="button button--primary button--small" href="{{ url_for('events.index') }}">Виж събития</a>
+        </article>
+    </div>
+</section>
+
+<section data-reveal class="section" aria-labelledby="latest-heading">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Последни предложения</p>
+            <h2 id="latest-heading">Нови умения от хората в Добрич</h2>
+        </div>
+        <a class="button button--ghost" href="{{ url_for('offers.index', sort='newest') }}">Виж всички</a>
+    </header>
+    {% if latest_offers %}
+        <div class="card-grid">
+            {% for offer in latest_offers %}
+                {{ offer_card(offer) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h3>Още няма обяви</h3>
+            <p>Бъди първият, който ще сподели умение в Добрич.</p>
+            <a class="button button--primary" href="{{ url_for('offers.new', kind='teach') }}">Публикувай умение</a>
+        </div>
+    {% endif %}
+</section>
+
+{% if upcoming_events %}
+<section data-reveal class="section section--tint" aria-labelledby="events-heading">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Предстоящи събития</p>
+            <h2 id="events-heading">Срещаме се на живо</h2>
+        </div>
+        <a class="button button--ghost" href="{{ url_for('events.index') }}">Всички събития</a>
+    </header>
+    <div class="event-grid">
+        {% for event in upcoming_events %}
+            {{ event_card(event) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if recent_reviews %}
+<section data-reveal class="section" aria-labelledby="reviews-heading">
+    <header class="section-heading">
+        <p class="eyebrow">Отзиви</p>
+        <h2 id="reviews-heading">Какво казват участниците</h2>
+    </header>
+    <div class="quote-grid">
+        {% for review in recent_reviews %}
+            <blockquote class="quote card">
+                <p class="quote__stars" aria-label="Оценка {{ review.rating }} от 5">{{ review.rating|stars }}</p>
+                <p>„{{ review.comment or 'Споделеното знание беше полезно.' }}“</p>
+                <footer>
+                    <span class="quote__mark" aria-hidden="true">“</span>
+                    <span>
+                        <strong>
+                            {% if review.author_is_minor %}
+                                {{ review.author_first_name }} {{ review.author_last_name[:1] }}.
+                            {% else %}
+                                {{ review.author_first_name }} {{ review.author_last_name }}
+                            {% endif %}
+                        </strong>
+                        <span class="small muted">{{ review.lesson_title }}</span>
+                    </span>
+                </footer>
+            </blockquote>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section data-reveal class="cta-band">
+    <div>
+        <p class="eyebrow">Готов ли си?</p>
+        <h2>Знанията са по-ценни, когато се споделят.</h2>
+        <p>Създай профил за две минути. Без такси, без реклами, без измислени обещания.</p>
+    </div>
+    <div class="cta-band__actions">
+        {% if current_user %}
+            <a class="button button--light" href="{{ url_for('offers.new', kind='teach') }}">Предложи умение</a>
+            <a class="button button--outline-light" href="{{ url_for('matches.index') }}">Виж съвпадения</a>
+        {% else %}
+            <a class="button button--light" href="{{ url_for('auth.register') }}">Създай профил</a>
+            <a class="button button--outline-light" href="{{ url_for('auth.login') }}">Влез</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

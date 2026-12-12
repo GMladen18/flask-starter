@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}{% if offer %}Редакция на обява{% else %}Нова обява{% endif %}{% endblock %}
+{% block body_class %}offer-form-page{% endblock %}
+
+{% block content %}
+{% set f = form %}
+<section class="page-heading">
+    <p class="eyebrow">{% if offer %}Редакция{% else %}Нова обява{% endif %}</p>
+    <h1>{% if offer %}Редактирай обявата{% else %}Публикувай умение{% endif %}</h1>
+    <p class="muted">Колкото по-ясно е описанието, толкова по-лесно ще те намерят правилните хора.</p>
+</section>
+
+<form method="post" class="form card form--wide">
+    {{ csrf_field() }}
+    <div class="field-row">
+        <div class="field">
+            <label for="kind">Вид обява</label>
+            <select id="kind" name="kind">
+                {% for value, label in KINDS.items() %}
+                    <option value="{{ value }}" {% if f.kind == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="category_id">Категория</label>
+            <select id="category_id" name="category_id" required>
+                <option value="">Избери...</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if f.category_id == category.id %}selected{% endif %}>
+                        {{ category.icon }} {{ category.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="title">Заглавие на умението</label>
+        <input type="text" id="title" name="title" required maxlength="120" value="{{ f.title or '' }}"
+               placeholder="Например: Немски език за начинаещи">
+    </div>
+
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" rows="6" required maxlength="3000"
+                  placeholder="Какво ще научи човекът, как ще протече обучението, какво да носи...">{{ f.description or '' }}</textarea>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="level">Ниво</label>
+            <select id="level" name="level">
+                {% for value, label in LEVELS.items() %}
+                    <option value="{{ value }}" {% if f.level == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="audience">За кого е подходящо</label>
+            <input type="text" id="audience" name="audience" maxlength="200" value="{{ f.audience or '' }}"
+                   placeholder="Например: ученици, възрастни, начинаещи">
+        </div>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="duration_minutes">Продължителност (минути)</label>
+            <input type="number" id="duration_minutes" name="duration_minutes" min="15" max="480"
+                   value="{{ f.duration_minutes or 60 }}">
+        </div>
+        <div class="field">
+            <label for="format">Формат</label>
+            <select id="format" name="format">
+                {% for value, label in FORMATS.items() %}
+                    <option value="{{ value }}" {% if f.format == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="availability_slot">Кога си свободен</label>
+            <select id="availability_slot" name="availability_slot">
+                {% for value, label in AVAILABILITY_SLOTS.items() %}
+                    <option value="{{ value }}" {% if f.availability_slot == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="availability">Свободни часове</label>
+            <input type="text" id="availability" name="availability" maxlength="300" required
+                   value="{{ f.availability or '' }}" placeholder="Делници след 18:00, събота сутрин">
+        </div>
+    </div>
+
+    <div class="field">
+        <label for="image_url">Снимка по желание</label>
+        <input type="url" id="image_url" name="image_url" maxlength="500" value="{{ f.image_url or '' }}"
+               placeholder="https://...">
+        <p class="hint">Само адрес на снимка, която имаш право да показваш.</p>
+    </div>
+
+    <div class="field-row">
+        <div class="field">
+            <label for="initiative">Обществена инициатива</label>
+            <select id="initiative" name="initiative">
+                {% for value, label in INITIATIVES.items() %}
+                    <option value="{{ value }}" {% if f.initiative == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <p class="hint">Обявите в инициатива са без кредити.</p>
+        </div>
+        <div class="field">
+            <label for="credit_cost">Кредити за обучение</label>
+            <input type="number" id="credit_cost" name="credit_cost" min="0" max="10"
+                   value="{{ f.credit_cost if f.credit_cost is defined else 1 }}">
+            <p class="hint">0 означава безплатно. За инициативите стойността става 0 автоматично.</p>
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button class="button button--primary" type="submit">
+            {% if offer %}Запази промените{% else %}Публикувай обявата{% endif %}
+        </button>
+        <a class="button button--secondary" href="{{ url_for('offers.detail', offer_id=offer.id) if offer else url_for('offers.index') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

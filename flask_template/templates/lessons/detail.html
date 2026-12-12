@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, rating_summary %}
+{% block title %}{{ lesson.title }}{% endblock %}
+{% block body_class %}lesson-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('lessons.calendar') }}">Календар</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ lesson.title }}</span>
+</nav>
+
+<header class="lesson-header card">
+    <div>
+        <span class="badge badge--{{ lesson.status }}">{{ LESSON_STATUSES[lesson.status] }}</span>
+        {% if lesson.is_free %}<span class="badge badge--free">Без кредити</span>{% endif %}
+        <h1>{{ lesson.title }}</h1>
+        <p class="muted">{{ lesson.category_name or 'Обучение' }} · {{ lesson.lesson_date|date_weekday }} в {{ lesson.start_time|time_bg }}</p>
+    </div>
+    <div class="lesson-header__meta">
+        <span>{{ lesson.duration_minutes|duration }}</span>
+        <span>{{ FORMATS[lesson.format] }}</span>
+        {% if lesson.place %}<span>{{ lesson.place }}</span>{% endif %}
+    </div>
+</header>
+
+<div class="two-column">
+    <section class="card">
+        <h2>Участници</h2>
+        <div class="people-grid">
+            <a class="person-card" href="{{ url_for('profiles.detail', user_id=lesson.teacher_id) }}">
+                <span class="avatar avatar--small {{ lesson.teacher_id|avatar_class }}" aria-hidden="true">
+                    {{ lesson.teacher_first_name|first }}{{ lesson.teacher_last_name|first }}
+                </span>
+                <span><strong>{{ lesson.teacher_first_name }} {{ lesson.teacher_last_name }}</strong>
+                    <span class="small muted">Преподавател</span></span>
+            </a>
+            <span class="person-card">
+                <span class="avatar avatar--small {{ lesson.student_id|avatar_class }}" aria-hidden="true">
+                    {{ lesson.student_first_name|first }}{{ lesson.student_last_name|first }}
+                </span>
+                <span><strong>{{ lesson.student_first_name }} {{ lesson.student_last_name }}</strong>
+                    <span class="small muted">Ученик</span></span>
+            </span>
+        </div>
+        <dl class="details-list">
+            <div><dt>Кредити</dt><dd>{% if lesson.is_free %}Без кредити{% else %}{{ lesson.credit_cost|credits_label }}{% endif %}</dd></div>
+            <div><dt>Статус</dt><dd>{{ LESSON_STATUSES[lesson.status] }}</dd></div>
+            {% if lesson.completed_at %}<div><dt>Проведено на</dt><dd>{{ lesson.completed_at|datetime_bg }}</dd></div>{% endif %}
+            {% if lesson.initiative %}<div><dt>Инициатива</dt><dd>{{ INITIATIVES[lesson.initiative] }}</dd></div>{% endif %}
+        </dl>
+
+        {% if lesson.status == 'confirmed' %}
+            <div class="button-row">
+                {% if is_teacher %}
+                    <form method="post" action="{{ url_for('lessons.complete', lesson_id=lesson.id) }}"
+                          data-confirm="Да отбележиш ли обучението като проведено? Кредитите ще бъдат прехвърлени.">
+                        {{ csrf_field() }}
+                        <button class="button button--primary" type="submit">Отбележи като проведено</button>
+                    </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('lessons.cancel', lesson_id=lesson.id) }}"
+                      data-confirm="Да отмениш ли обучението?">
+                    {{ csrf_field() }}
+                    <button class="button button--secondary" type="submit">Отмени обучението</button>
+                </form>
+            </div>
+        {% endif %}
+    </section>
+
+    <aside class="stack">
+        <section class="card">
+            <h2>Безопасност</h2>
+            <ul class="check-list">
+                <li>Само публично място за присъствена среща.</li>
+                <li>Не давай пароли, банкови данни или кодове от SMS.</li>
+                <li>При отказ или проблем използвай докладване.</li>
+            </ul>
+            <a class="text-link" href="{{ url_for('main.safety') }}">Правила <span aria-hidden="true">→</span></a>
+        </section>
+        <section class="card">
+            <h2>Съобщения</h2>
+            <p class="small muted">Уточнете мястото и часа в разговор.</p>
+            <a class="button button--secondary button--wide"
+               href="{{ url_for('messages.inbox') }}">Към съобщенията</a>
+        </section>
+    </aside>
+</div>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Отзиви</p>
+        <h2>След проведеното обучение</h2>
+    </header>
+    {% if lesson.status == 'completed' %}
+        {% if lesson_reviews %}
+            <div class="quote-grid">
+                {% for review in lesson_reviews %}
+                    <blockquote class="quote card">
+                        <p class="quote__stars" aria-label="Оценка {{ review.rating }} от 5">{{ review.rating|stars }}</p>
+                        <p>„{{ review.comment or 'Полезно обучение.' }}“</p>
+                        <footer>
+                            <span class="quote__mark" aria-hidden="true">“</span>
+                            <span><strong>{{ review.author_first_name }} {{ review.author_last_name[:1] }}.</strong></span>
+                        </footer>
+                    </blockquote>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Още няма отзиви.</p>
+        {% endif %}
+
+        {% if can_review %}
+            <form method="post" action="{{ url_for('lessons.review', lesson_id=lesson.id) }}" class="form card">
+                {{ csrf_field() }}
+                <h3>Остави отзив</h3>
+                <div class="field">
+                    <label for="rating">Оценка</label>
+                    <select id="rating" name="rating" required>
+                        <option value="">Избери...</option>
+                        <option value="5">★★★★★ — отлично</option>
+                        <option value="4">★★★★☆ — много добре</option>
+                        <option value="3">★★★☆☆ — добре</option>
+                        <option value="2">★★☆☆☆ — слабо</option>
+                        <option value="1">★☆☆☆☆ — много слабо</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="comment">Коментар</label>
+                    <textarea id="comment" name="comment" rows="3" maxlength="1000"
+                              placeholder="Какво беше полезно?"></textarea>
+                </div>
+                <button class="button button--primary" type="submit">Изпрати отзива</button>
+            </form>
+        {% elif lesson_reviews and not is_teacher %}
+            <p class="small muted">Вече остави отзив за това обучение.</p>
+        {% endif %}
+    {% else %}
+        <p class="muted">Отзив може да се остави само след като обучението е отбелязано като проведено.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import event_card %}
+{% block title %}Свързани поколения{% endblock %}
+{% block description %}Дигитална подкрепа за възрастни хора в Добрич — смартфон, Viber, видеоразговори, интернет и защита от измами.{% endblock %}
+{% block body_class %}initiative-page initiative-connected{% endblock %}
+
+{% block content %}
+<section class="initiative-hero initiative-hero--green">
+    <div>
+        <p class="eyebrow">Обществена инициатива · Добрич</p>
+        <h1>Свързани поколения</h1>
+        <p class="initiative-hero__lead">
+            Млади доброволци помагат на възрастни хора да използват телефона, интернет и
+            приложенията спокойно и безопасно. Безплатно и на разбираем език.
+        </p>
+        <div class="button-row">
+            <a class="button button--primary" href="#help-form">Нуждая се от помощ с телефона си</a>
+            <a class="button button--secondary" href="#volunteer-form">Искам да помогна</a>
+        </div>
+    </div>
+    <div class="initiative-hero__panel">
+        <span class="initiative-hero__icon" aria-hidden="true">◎</span>
+        <p><strong>Помощта е на живо</strong><br>в библиотека, читалище или обществен център в Добрич.</p>
+        <p class="small">Никога не давай пароли, банкови данни или кодове от SMS.</p>
+    </div>
+</section>
+
+<section class="section section--compact" aria-labelledby="connected-topics">
+    <header class="section-heading">
+        <p class="eyebrow">Теми</p>
+        <h2 id="connected-topics">С какво можем да помогнем</h2>
+    </header>
+    <div class="topic-grid">
+        {% for topic in topics %}
+            <span class="topic-chip">{{ topic }}</span>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section section--compact" aria-labelledby="connected-how">
+    <header class="section-heading">
+        <p class="eyebrow">Как протича</p>
+        <h2 id="connected-how">Три спокойни стъпки</h2>
+    </header>
+    <ol class="steps steps--compact">
+        <li class="step card"><span class="step__number">01</span><h3>Заявка</h3><p>Избираш тема, град и начин на среща. Можеш да подадеш заявка и от името на близък човек с неговото съгласие.</p></li>
+        <li class="step card"><span class="step__number">02</span><h3>Свързване</h3><p>Администратор или доброволец се свързва с теб и уточнява публично място и час.</p></li>
+        <li class="step card"><span class="step__number">03</span><h3>Обучение</h3><p>Доброволецът обяснява стъпка по стъпка. Не пипа профили без разрешение и не иска пароли.</p></li>
+    </ol>
+</section>
+
+<div class="two-column">
+    <section class="card" id="help-form">
+        <p class="eyebrow">За възрастни хора и близки</p>
+        <h2>Нуждая се от помощ с телефона си</h2>
+        <p class="muted">Попълни темата и как предпочиташ да се срещнете. Ако подаваш заявка за друг човек, потвърди, че има неговото съгласие.</p>
+        {% if current_user %}
+            <form method="post" action="{{ url_for('initiatives.request_help', initiative='connected') }}" class="form">
+                {{ csrf_field() }}
+                <input type="hidden" name="request_type" value="need_help">
+                <div class="field">
+                    <label for="help-topic">С какво имаш нужда от помощ?</label>
+                    <input type="text" id="help-topic" name="topic" list="connected-topics-list" required
+                           placeholder="Например: Viber и видеоразговори">
+                    <datalist id="connected-topics-list">
+                        {% for topic in topics %}<option value="{{ topic }}">{% endfor %}
+                    </datalist>
+                </div>
+                <div class="field">
+                    <label for="help-details">Разкажи повече</label>
+                    <textarea id="help-details" name="details" rows="3" maxlength="2000"
+                              placeholder="Какъв телефон използваш, какво вече знаеш, какво е трудно..."></textarea>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="help-format">Начин на обучение</label>
+                        <select id="help-format" name="preferred_format">
+                            <option value="in_person">Присъствено на публично място</option>
+                            <option value="online">Онлайн с помощ от близък</option>
+                            <option value="both">И двете</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="help-availability">Кога е удобно</label>
+                        <input type="text" id="help-availability" name="availability" maxlength="300"
+                               placeholder="Делници след 10:00">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="help-on-behalf">Заявка от името на близък човек <span class="muted">(по желание)</span></label>
+                    <input type="text" id="help-on-behalf" name="on_behalf_name" maxlength="100"
+                           placeholder="Име на човека, който ще получи помощ">
+                </div>
+                <label class="check">
+                    <input type="checkbox" name="consent" value="1">
+                    <span>Потвърждавам, че човекът е съгласен да получи помощ и да бъдат използвани тези данни.</span>
+                </label>
+                <button class="button button--primary button--wide" type="submit">Изпрати заявка</button>
+            </form>
+        {% else %}
+            <p>За да подадеш заявка, трябва да имаш профил.</p>
+            <a class="button button--primary" href="{{ url_for('auth.login', next=request.path) }}">Влез</a>
+            <a class="button button--secondary" href="{{ url_for('auth.register') }}">Регистрация</a>
+        {% endif %}
+    </section>
+
+    <section class="card" id="volunteer-form">
+        <p class="eyebrow">За доброволци</p>
+        <h2>Мога да помогна</h2>
+        <p class="muted">Ако имаш търпение и дигитални умения, можеш да помогнеш на възрастен човек в Добрич.</p>
+        {% if current_user %}
+            <form method="post" action="{{ url_for('initiatives.request_help', initiative='connected') }}" class="form">
+                {{ csrf_field() }}
+                <input type="hidden" name="request_type" value="volunteer">
+                <div class="field">
+                    <label for="volunteer-topic">С какво можеш да помогнеш?</label>
+                    <input type="text" id="volunteer-topic" name="topic" list="connected-topics-list" required
+                           placeholder="Например: смартфон, Viber, електронна поща">
+                </div>
+                <div class="field">
+                    <label for="volunteer-details">Опит и предпочитание</label>
+                    <textarea id="volunteer-details" name="details" rows="3" maxlength="2000"
+                              placeholder="Разкажи как си помагал досега и с какво се чувстваш уверен."></textarea>
+                </div>
+                <div class="field">
+                    <label for="volunteer-availability">Кога си свободен</label>
+                    <input type="text" id="volunteer-availability" name="availability" maxlength="300"
+                           placeholder="Събота сутрин, делници след 17:00">
+                </div>
+                <button class="button button--secondary button--wide" type="submit">Предложи помощ</button>
+            </form>
+        {% else %}
+            <p>Влез в профила си, за да предложиш помощ.</p>
+            <a class="button button--primary" href="{{ url_for('auth.login', next=request.path) }}">Влез</a>
+        {% endif %}
+    </section>
+</div>
+
+<section class="section section--compact">
+    <header class="section-heading section-heading--row">
+        <div>
+            <p class="eyebrow">Отворени заявки</p>
+            <h2>Хора, които чакат помощ</h2>
+        </div>
+        <a class="button button--ghost button--small" href="{{ url_for('events.index', initiative='connected') }}">Групови работилници</a>
+    </header>
+    {% if requests %}
+        <div class="list-stack">
+            {% for item in requests if item.status == 'open' %}
+                <article class="card list-row">
+                    <div>
+                        <span class="badge badge--soft">{{ REQUEST_TYPES[item.request_type] }}</span>
+                        <h3 class="list-row__title">{{ item.topic }}</h3>
+                        <p class="small muted">{{ FORMATS[item.preferred_format] }} · {{ item.availability or 'по договаряне' }}</p>
+                        {% if item.on_behalf_name %}<p class="small">Заявка за близък човек със съгласие.</p>{% endif %}
+                    </div>
+                    <span class="pill pill--soft">{{ INITIATIVE_REQUEST_STATUSES[item.status] }}</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="muted">В момента няма отворени заявки.</p>
+    {% endif %}
+</section>
+
+{% if initiative_events %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Групови работилници</p>
+        <h2>Дигитални срещи в Добрич</h2>
+    </header>
+    <div class="event-grid">
+        {% for event in initiative_events %}
+            {{ event_card(event) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="safety-band">
+    <h2>Правила за безопасност</h2>
+    <ul class="check-list check-list--two">
+        <li>Доброволците не искат пароли, банкови данни или кодове от SMS.</li>
+        <li>Никой не извършва финансови операции от твое име.</li>
+        <li>Срещите са само на публични места.</li>
+        <li>Можеш да прекратиш помощта по всяко време.</li>
+    </ul>
+    <a class="text-link" href="{{ url_for('main.safety') }}">Всички правила за безопасност <span aria-hidden="true">→</span></a>
+</section>
+{% endblock %}

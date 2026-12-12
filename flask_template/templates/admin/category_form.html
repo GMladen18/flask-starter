@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Редакция на категория{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ url_for('admin.category_list') }}">Категории</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ category.name }}</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Редакция</p>
+    <h1>{{ category.name }}</h1>
+</section>
+
+<form method="post" class="form card form--wide">
+    {{ csrf_field() }}
+    <div class="field-row">
+        <div class="field">
+            <label for="name">Име</label>
+            <input type="text" id="name" name="name" required maxlength="80" value="{{ category.name }}">
+        </div>
+        <div class="field">
+            <label for="icon">Икона</label>
+            <input type="text" id="icon" name="icon" maxlength="8" value="{{ category.icon }}">
+        </div>
+    </div>
+    <div class="field">
+        <label for="description">Описание</label>
+        <textarea id="description" name="description" rows="3" maxlength="300">{{ category.description }}</textarea>
+    </div>
+    <div class="field">
+        <label for="image_url">Фонова снимка</label>
+        <input type="text" id="image_url" name="image_url" maxlength="500"
+               value="{{ category.image_url or '' }}"
+               placeholder="img/categories/primer.jpg или https://...">
+        <p class="hint">Локален път от static/ или абсолютен http(s) адрес.</p>
+    </div>
+    <div class="field">
+        <label for="sort_order">Подредба</label>
+        <input type="number" id="sort_order" name="sort_order" min="0" max="999" value="{{ category.sort_order }}">
+    </div>
+    <label class="check">
+        <input type="checkbox" name="is_active" {% if category.is_active %}checked{% endif %}>
+        <span>Активна категория (показва се в менютата)</span>
+    </label>
+    <div class="button-row">
+        <button class="button button--primary" type="submit">Запази</button>
+        <a class="button button--secondary" href="{{ url_for('admin.category_list') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

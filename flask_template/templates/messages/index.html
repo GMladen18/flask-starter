@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Съобщения{% endblock %}
+{% block body_class %}messages-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Връзка</p>
+        <h1>Съобщения</h1>
+        <p class="muted">Разговорите се обновяват при презареждане. Това е локална система без отделен realtime сървър.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('lessons.requests_list') }}">Заявки за обучение</a>
+</section>
+
+{% if conversations %}
+    <div class="conversation-list">
+        {% for conversation in conversations %}
+            <a class="conversation card {% if conversation.unread %}conversation--unread{% endif %}"
+               href="{{ url_for('messages.thread', thread_id=conversation.id) }}">
+                <span class="avatar {{ conversation.other_id|avatar_class }} avatar--medium" aria-hidden="true">
+                    {{ conversation.other_first_name|first }}{{ conversation.other_last_name|first }}
+                </span>
+                <div class="conversation__body">
+                    <div class="conversation__top">
+                        <strong>
+                            {% if conversation.other_is_minor %}
+                                {{ conversation.other_first_name }} {{ conversation.other_last_name[:1] }}.
+                            {% else %}
+                                {{ conversation.other_first_name }} {{ conversation.other_last_name }}
+                            {% endif %}
+                        </strong>
+                        <span class="small muted">{{ conversation.last_at|datetime_bg }}</span>
+                    </div>
+                    <p class="conversation__preview">{{ conversation.last_body|truncate(110) or 'Започни разговора.' }}</p>
+                </div>
+                {% if conversation.unread %}
+                    <span class="nav-badge">{{ conversation.unread }}</span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <p class="eyebrow">Тихо е тук</p>
+        <h2>Още нямаш разговори</h2>
+        <p>Намери обява или профил и напиши първото съобщение. Всички срещи са на публични места.</p>
+        <a class="button button--primary" href="{{ url_for('offers.index') }}">Разгледай умения</a>
+    </div>
+{% endif %}
+{% endblock %}

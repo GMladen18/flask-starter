@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Ментори — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Ментори</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Проверка</p>
+    <h1>Менторски профили</h1>
+    <p class="muted">Провери описания опит и квалификация. Само проверените профили се показват в „Първа възможност“.</p>
+</section>
+
+{% if mentors %}
+    <div class="list-stack">
+        {% for mentor in mentors %}
+            <article class="card request-card">
+                <div>
+                    <div class="offer-card__top">
+                        <span class="badge {{ 'badge--verified' if mentor.is_verified else 'badge--soft' }}">
+                            {{ 'Проверен' if mentor.is_verified else 'Чака проверка' }}
+                        </span>
+                    </div>
+                    <h2 class="list-row__title">
+                        <a href="{{ url_for('profiles.detail', user_id=mentor.user_id) }}">{{ mentor.first_name }} {{ mentor.last_name }}</a>
+                    </h2>
+                    <p class="small muted">{{ mentor.headline }} · {{ mentor.specialization }}</p>
+                    <p>{{ mentor.experience }}</p>
+                    {% if mentor.qualifications %}<p class="small muted"><strong>Квалификация:</strong> {{ mentor.qualifications }}</p>{% endif %}
+                    <p class="small muted">Наличност: {{ mentor.availability or 'по договаряне' }}</p>
+                </div>
+                <form method="post" action="{{ url_for('admin.mentor_verify', user_id=mentor.user_id) }}">
+                    {{ csrf_field() }}
+                    <button class="button button--small {{ 'button--secondary' if mentor.is_verified else 'button--primary' }}"
+                            type="submit">
+                        {{ 'Махни проверката' if mentor.is_verified else 'Провери профила' }}
+                    </button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <p class="muted">Няма менторски профили.</p>
+{% endif %}
+{% endblock %}

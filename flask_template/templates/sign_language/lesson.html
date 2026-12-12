@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} — жестов език{% endblock %}
+{% block description %}{{ lesson.summary }}{% endblock %}
+{% block body_class %}sign-language-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('sign_language.index') }}">Жестов език</a>
+    <span aria-hidden="true">/</span>
+    <span>Урок {{ lesson.number }}</span>
+</nav>
+
+<header class="sign-lesson-header">
+    <div>
+        <p class="eyebrow">Урок {{ lesson.number }} от {{ total_lessons }} · {{ lesson.level }}</p>
+        <h1>{{ lesson.title }}</h1>
+        <p class="muted">{{ lesson.summary }}</p>
+    </div>
+    <div class="sign-lesson-header__meta">
+        <span class="badge badge--soft">{{ lesson.duration }}</span>
+        {% if lesson.slug in completed %}
+            <span class="badge badge--verified">Завършен</span>
+        {% endif %}
+    </div>
+</header>
+
+<section class="video-card" aria-labelledby="video-title">
+    <div class="video-card__heading">
+        <h2 id="video-title">Видео урок</h2>
+        <p class="small muted">Ням демонстрационен клип · субтитрите са включени</p>
+    </div>
+    <video controls preload="metadata" poster="{{ url_for('static', filename=lesson.poster) }}"
+           width="640" height="360" aria-describedby="video-description">
+        <source src="{{ url_for('static', filename=lesson.video) }}" type="video/mp4">
+        <track kind="captions" src="{{ url_for('static', filename=lesson.captions) }}"
+               srclang="bg" label="Български субтитри" default>
+        <p>
+            Браузърът не поддържа видео. Можеш да прочетеш
+            <a href="#transcript">пълната транскрипция</a>.
+        </p>
+    </video>
+    <p id="video-description" class="small muted video-card__note">
+        Видеото няма звук. Текстовата алтернатива е транскрипцията по-долу.
+        Субтитрите могат да се включат от иконата „CC“ в контролите на плеъра.
+    </p>
+    <p class="small">
+        <a href="{{ url_for('static', filename=lesson.captions) }}" download>
+            Изтегли субтитрите (.vtt)
+        </a>
+    </p>
+</section>
+
+<div class="sign-content-grid">
+    <div class="sign-main">
+        <section class="card transcript" id="transcript" aria-labelledby="transcript-title">
+            <h2 id="transcript-title">Транскрипция</h2>
+            {% for line in lesson.transcript %}
+                <p>{{ line }}</p>
+            {% endfor %}
+            <p class="small muted">Транскрипцията е пълната текстова алтернатива на видеото.</p>
+        </section>
+
+        <section class="section section--compact" aria-labelledby="vocabulary-title">
+            <header class="section-heading">
+                <p class="eyebrow">Речник</p>
+                <h2 id="vocabulary-title">Жестове в този урок</h2>
+            </header>
+            <div class="sign-vocabulary">
+                {% for item in lesson.vocabulary %}
+                    <article class="card sign-word">
+                        <span class="sign-word__glyph" role="img" aria-label="{{ item.alt }}">{{ item.glyph }}</span>
+                        <h3>{{ item.sign }}</h3>
+                        <p>{{ item.description }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section section--compact" aria-labelledby="exercises-title">
+            <header class="section-heading">
+                <p class="eyebrow">Упражнение</p>
+                <h2 id="exercises-title">Провери какво научи</h2>
+                <p>Избери отговор и натисни „Провери“. Обратната връзка е текстова и се обявява от екранния четец.</p>
+            </header>
+            <div class="quiz-list">
+                {% for exercise in lesson.exercises %}
+                    {% set exercise_index = loop.index %}
+                    <form class="card quiz" data-quiz
+                          data-correct="{{ exercise.correct }}"
+                          data-correct-text="{{ exercise.options[exercise.correct] }}"
+                          data-explanation="{{ exercise.explanation }}">
+                        <fieldset>
+                            <legend>{{ exercise.question }}</legend>
+                            <div class="quiz__visual">
+                                <span role="img" aria-label="{{ exercise.alt }}">{{ exercise.glyph }}</span>
+                                <span class="small muted">{{ exercise.alt }}</span>
+                            </div>
+                            <div class="quiz__options">
+                                {% for option in exercise.options %}
+                                    <label class="check quiz__option">
+                                        <input type="radio" name="answer-{{ lesson.slug }}-{{ exercise_index }}"
+                                               value="{{ option }}" data-option-index="{{ loop.index0 }}">
+                                        <span>{{ option }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                            <button class="button button--secondary button--small" type="button"
+                                    data-action="check-quiz">Провери</button>
+                            <p class="quiz__feedback" aria-live="polite" data-quiz-feedback></p>
+                            <details class="quiz__answer">
+                                <summary>Виж обяснението</summary>
+                                <p><strong>Правилен отговор:</strong> {{ exercise.options[exercise.correct] }}</p>
+                                <p>{{ exercise.explanation }}</p>
+                            </details>
+                        </fieldset>
+                    </form>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section section--compact">
+            <div class="button-row">
+                {% if lesson.slug not in completed %}
+                    <form method="post" action="{{ url_for('sign_language.complete', slug=lesson.slug) }}">
+                        {{ csrf_field() }}
+                        <button class="button button--primary" type="submit">Отбележи урока като завършен</button>
+                    </form>
+                {% endif %}
+                {% if previous %}
+                    <a class="button button--secondary" href="{{ url_for('sign_language.lesson', slug=previous.slug) }}">← {{ previous.title }}</a>
+                {% endif %}
+                {% if next %}
+                    <a class="button button--secondary" href="{{ url_for('sign_language.lesson', slug=next.slug) }}">{{ next.title }} →</a>
+                {% endif %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="sign-side">
+        <section class="card">
+            <h2>Цели на урока</h2>
+            <ul class="check-list">
+                {% for goal in lesson.goals %}
+                    <li>{{ goal }}</li>
+                {% endfor %}
+            </ul>
+        </section>
+        <div class="callout callout--info small">
+            <strong>Достъпност:</strong> видео, субтитри и транскрипция са на една страница.
+            Ако използваш екранен четец, можеш да прескочиш видеото и да прочетеш транскрипцията.
+        </div>
+        <div class="callout callout--warning small">
+            Жестовете може да варират според региона и общността. Това е демонстрационен
+            курс, а не официален превод. За спешна помощ използвай 112.
+        </div>
+    </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/sign_language.js') }}" defer></script>
+{% endblock %}

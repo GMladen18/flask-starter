@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar, offer_card, profile_header %}
+{% block title %}{{ profile|display_name }}{% endblock %}
+{% block body_class %}profile-page{% endblock %}
+
+{% block content %}
+{{ profile_header(profile, rating) }}
+
+<div class="button-row profile-actions">
+    {% if is_own %}
+        <a class="button button--primary" href="{{ url_for('profiles.me') }}">Моят профил</a>
+        <a class="button button--secondary" href="{{ url_for('profiles.edit') }}">Редактирай</a>
+        <a class="button button--ghost" href="{{ url_for('profiles.settings') }}">Настройки</a>
+    {% elif current_user %}
+        {% if can_message %}
+            <form class="inline-form inline-form--wide" method="post" action="{{ url_for('messages.start') }}">
+                {{ csrf_field() }}
+                <input type="hidden" name="user_id" value="{{ profile.id }}">
+                <label class="visually-hidden" for="message-body">Първо съобщение</label>
+                <input type="text" id="message-body" name="body" maxlength="4000"
+                       placeholder="Здравей! Видях профила ти и...">
+                <button class="button button--primary" type="submit">Напиши съобщение</button>
+            </form>
+        {% else %}
+            <p class="callout callout--info">Този участник не приема съобщения или разговорът е ограничен от правилата за сигурност.</p>
+        {% endif %}
+        {% if is_blocked %}
+            <form method="post" action="{{ url_for('profiles.unblock', user_id=profile.id) }}">
+                {{ csrf_field() }}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <button class="button button--secondary" type="submit">Премахни блокирането</button>
+            </form>
+        {% else %}
+            <form method="post" action="{{ url_for('profiles.block', user_id=profile.id) }}"
+                  data-confirm="Да блокираш ли този участник? Няма да виждате обявите си взаимно.">
+                {{ csrf_field() }}
+                <button class="button button--secondary" type="submit">Блокирай</button>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>
+
+{% if not show_details %}
+    <div class="callout callout--info">
+        <strong>Ограничена видимост.</strong> Този участник е избрал да не показва подробности от профила си.
+        Можеш да видиш обявите му и да се свържеш, ако настройките позволяват.
+    </div>
+{% else %}
+    <section class="profile-about card">
+        <h2>За мен</h2>
+        <p>{{ profile.bio or 'Този участник още не е добавил представяне.' }}</p>
+        {% if profile.interests %}
+            <h3>Интереси</h3>
+            <div class="tag-list">
+                {% for interest in profile.interests.split(',') %}
+                    <span class="tag">{{ interest.strip() }}</span>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <dl class="details-list">
+            <div><dt>Предпочитан формат</dt><dd>{{ FORMATS[profile.preferred_format] }}</dd></div>
+            {% if profile.show_availability %}
+                <div><dt>Наличност</dt><dd>{{ profile.availability or 'Гъвкаво' }} · {{ AVAILABILITY_SLOTS[profile.availability_slot] }}</dd></div>
+            {% endif %}
+            <div><dt>Град</dt><dd>{{ CITY }}</dd></div>
+            <div><dt>Проверен доброволец</dt><dd>{{ 'Да' if profile.verified_adult else 'Не' }}</dd></div>
+        </dl>
+    </section>
+{% endif %}
+
+{% if profile_offers %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Обяви</p>
+        <h2>Умения от {{ profile.first_name }}</h2>
+    </header>
+    <div class="card-grid">
+        {% for offer in profile_offers %}
+            {{ offer_card(offer) }}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if show_details and profile_groups %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Общности</p>
+        <h2>Член на</h2>
+    </header>
+    <div class="tag-list">
+        {% for group in profile_groups %}
+            <a class="tag" href="{{ url_for('groups.detail', group_id=group.id) }}">{{ group.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if show_details and profile_reviews %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Отзиви</p>
+        <h2>Какво казват другите</h2>
+    </header>
+    <div class="quote-grid">
+        {% for review in profile_reviews %}
+            <blockquote class="quote card">
+                <p class="quote__stars" aria-label="Оценка {{ review.rating }} от 5">{{ review.rating|stars }}</p>
+                <p>„{{ review.comment or 'Полезно обучение.' }}“</p>
+                <footer>
+                    <span class="quote__mark" aria-hidden="true">“</span>
+                    <span>
+                        <strong>{{ review.author_first_name }} {{ review.author_last_name[:1] }}.</strong>
+                        <span class="small muted">{{ review.lesson_title }}</span>
+                    </span>
+                </footer>
+            </blockquote>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if current_user and not is_own %}
+<details class="report-box card">
+    <summary>Докладвай този профил</summary>
+    <form method="post" action="{{ url_for('profiles.report', user_id=profile.id) }}" class="form">
+        {{ csrf_field() }}
+        <div class="field">
+            <label for="report-reason">Причина</label>
+            <select id="report-reason" name="reason" required>
+                <option value="">Избери...</option>
+                {% for value, label in REPORT_REASONS.items() %}
+                    <option value="{{ value }}">{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label for="report-details">Какво се случи?</label>
+            <textarea id="report-details" name="details" rows="3" maxlength="1000"></textarea>
+        </div>
+        <button class="button button--danger button--small" type="submit">Изпрати доклад</button>
+    </form>
+</details>
+{% endif %}
+{% endblock %}

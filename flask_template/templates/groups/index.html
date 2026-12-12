@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import avatar %}
+{% block title %}Общности{% endblock %}
+{% block body_class %}groups-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Заедно е по-лесно</p>
+        <h1>Общности по интереси</h1>
+        <p class="muted">Групи за езици, технологии, фотография, градинарство и още. Всяка група може да има своите срещи и работилници.</p>
+    </div>
+    {% if current_user %}
+        <a class="button button--primary" href="{{ url_for('groups.new') }}">Създай общност</a>
+    {% else %}
+        <a class="button button--primary" href="{{ url_for('auth.login', next=request.path) }}">Влез, за да създадеш</a>
+    {% endif %}
+</section>
+
+{% if my_groups %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Твоите групи</p>
+        <h2>Вече си член на</h2>
+    </header>
+    <div class="tag-list">
+        {% for group in my_groups %}
+            <a class="tag" href="{{ url_for('groups.detail', group_id=group.id) }}">{{ group.name }}</a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if groups %}
+    <div class="card-grid">
+        {% for group in groups %}
+            <article class="card group-card tone-{{ group.category_slug|category_tone }}">
+                {% if group.category_image %}
+                    <div class="group-card__media">
+                        <img src="{{ group.category_image|asset_url }}" alt="" loading="lazy">
+                    </div>
+                {% endif %}
+                <div class="group-card__top">
+                    <span class="category-card__icon" aria-hidden="true">{{ group.category_icon or '✦' }}</span>
+                    <span class="pill pill--soft">{{ group.member_count|members_label }}</span>
+                </div>
+                <h2><a href="{{ url_for('groups.detail', group_id=group.id) }}">{{ group.name }}</a></h2>
+                <p class="small muted">{{ group.category_name or 'Общност' }}</p>
+                <p>{{ group.description|truncate(150) }}</p>
+                {% if group.meeting_info %}
+                    <p class="small"><strong>Срещи:</strong> {{ group.meeting_info }}</p>
+                {% endif %}
+                <div class="person-mini">
+                    <span class="avatar avatar--small {{ group.owner_id|avatar_class }}" aria-hidden="true">
+                        {{ group.owner_first_name|first }}{{ group.owner_last_name|first }}
+                    </span>
+                    <span class="small muted">Създадена от {{ group.owner_first_name }} {{ group.owner_last_name }}</span>
+                </div>
+                <a class="text-link" href="{{ url_for('groups.detail', group_id=group.id) }}">Виж общността <span aria-hidden="true">→</span></a>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <h2>Още няма общности</h2>
+        <p>Създай първата група в Добрич — например „Немски за начинаещи“ или „Млади програмисти“.</p>
+        {% if current_user %}
+            <a class="button button--primary" href="{{ url_for('groups.new') }}">Създай общност</a>
+        {% else %}
+            <a class="button button--primary" href="{{ url_for('auth.register') }}">Създай профил</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

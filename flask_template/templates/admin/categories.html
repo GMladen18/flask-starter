@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Категории — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Категории</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Съдържание</p>
+    <h1>Категории</h1>
+    <p class="muted">Категориите подреждат обявите. Изтриването им не трие обявите — те остават без категория.</p>
+</section>
+
+<div class="two-column">
+    <section class="card">
+        <h2>Нова категория</h2>
+        <form method="post" class="form">
+            {{ csrf_field() }}
+            <div class="field-row">
+                <div class="field">
+                    <label for="name">Име</label>
+                    <input type="text" id="name" name="name" required maxlength="80">
+                </div>
+                <div class="field">
+                    <label for="icon">Икона</label>
+                    <input type="text" id="icon" name="icon" maxlength="8" placeholder="✦">
+                </div>
+            </div>
+            <div class="field">
+                <label for="description">Описание</label>
+                <textarea id="description" name="description" rows="2" maxlength="300"></textarea>
+            </div>
+            <div class="field">
+                <label for="image_url">Фонова снимка</label>
+                <input type="text" id="image_url" name="image_url" maxlength="500"
+                       placeholder="img/categories/primer.jpg или https://...">
+                <p class="hint">Локален път от static/ или абсолютен http(s) адрес.</p>
+            </div>
+            <div class="field">
+                <label for="sort_order">Подредба</label>
+                <input type="number" id="sort_order" name="sort_order" min="0" max="999" value="0">
+            </div>
+            <button class="button button--primary" type="submit">Добави категория</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Всички категории</h2>
+        {% if categories %}
+            <div class="list-stack">
+                {% for category in categories %}
+                    <div class="list-row">
+                        <div>
+                            <strong><span aria-hidden="true">{{ category.icon }}</span> {{ category.name }}</strong>
+                            <p class="small muted">{{ category.description or 'Без описание' }} · подредба {{ category.sort_order }}</p>
+                            <p class="small muted">{{ 'Активна' if category.is_active else 'Скрита' }}</p>
+                        </div>
+                        <div class="button-row">
+                            <a class="button button--small button--secondary" href="{{ url_for('admin.category_edit', category_id=category.id) }}">Редактирай</a>
+                            <form method="post" action="{{ url_for('admin.category_delete', category_id=category.id) }}"
+                                  data-confirm="Да изтриеш ли категорията? Обявите ще останат без категория.">
+                                {{ csrf_field() }}
+                                <button class="button button--small button--danger" type="submit">Изтрий</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted">Няма категории.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

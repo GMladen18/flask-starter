@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Инсталирай приложението{% endblock %}
+{% block description %}Как да инсталираш „Обмени умение“ на Android, iPhone или компютър като PWA приложение.{% endblock %}
+{% block body_class %}install-page{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <p class="eyebrow">PWA · мобилно приложение</p>
+    <h1>Инсталирай „Обмени умение“</h1>
+    <p class="muted">
+        Сайтът може да работи като самостоятелно приложение с икона на домашния екран.
+        Нужни са само браузър и HTTPS адрес — без Google Play или App Store.
+    </p>
+    <div class="button-row">
+        <button class="button button--lime" type="button" data-install-app hidden>
+            Инсталирай сега
+        </button>
+        <a class="button button--secondary" href="{{ url_for('main.home') }}">Към сайта</a>
+    </div>
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Стъпки</p>
+        <h2>Как се инсталира</h2>
+    </header>
+    <ol class="steps">
+        <li class="step card">
+            <span class="step__number">Android</span>
+            <h3>Chrome</h3>
+            <p>Отвори сайта в Chrome, натисни менюто с трите точки и избери „Инсталирай приложението“ или „Добави към началния екран“.</p>
+        </li>
+        <li class="step card">
+            <span class="step__number">iPhone</span>
+            <h3>Safari</h3>
+            <p>Отвори сайта в Safari, натисни бутона „Сподели“ и избери „Към началния екран“. След това натисни „Добави“.</p>
+        </li>
+        <li class="step card">
+            <span class="step__number">Desktop</span>
+            <h3>Chrome / Edge</h3>
+            <p>Ако сайтът е на HTTPS, в адресната лента се появява икона за инсталиране. Можеш да го отвориш и като отделен прозорец.</p>
+        </li>
+    </ol>
+</section>
+
+<section class="section section--compact">
+    <div class="two-column two-column--even">
+        <article class="card">
+            <h2>Какво получаваш</h2>
+            <ul class="check-list">
+                <li>Икона на домашния екран.</li>
+                <li>Отваряне на цял екран, без адресна лента.</li>
+                <li>Бърз достъп до умения, обяви и съобщения.</li>
+                <li>Кеширани статични файлове и офлайн страница.</li>
+            </ul>
+        </article>
+        <article class="card">
+            <h2>Важно</h2>
+            <p>Инсталирането изисква <strong>HTTPS адрес</strong>. На локален компютър работи само на <code>localhost</code>, а на телефон — през публичен HTTPS адрес.</p>
+            <p class="small muted">Офлайн не работят входът, базата, съобщенията и заявките. Те изискват интернет връзка. Личните страници не се кешират.</p>
+        </article>
+    </div>
+</section>
+{% endblock %}

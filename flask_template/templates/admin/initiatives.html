@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Инициативи — администрация{% endblock %}
+{% block body_class %}admin-page{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Навигация">
+    <a href="{{ url_for('admin.dashboard') }}">Администрация</a>
+    <span aria-hidden="true">/</span>
+    <span>Инициативи</span>
+</nav>
+
+<section class="page-heading">
+    <p class="eyebrow">Обществена мисия</p>
+    <h1>Заявки в инициативите</h1>
+    <p class="muted">Свържи заявка с доброволец, отбележи я като приключена или я върни в „отворена“.</p>
+</section>
+
+{% if requests %}
+    <div class="list-stack">
+        {% for item in requests %}
+            <article class="card request-card">
+                <div>
+                    <div class="offer-card__top">
+                        <span class="badge badge--initiative">{{ INITIATIVES[item.initiative] }}</span>
+                        <span class="badge badge--soft">{{ REQUEST_TYPES[item.request_type] }}</span>
+                        <span class="badge badge--{{ item.status }}">{{ INITIATIVE_REQUEST_STATUSES[item.status] }}</span>
+                    </div>
+                    <h2 class="list-row__title">{{ item.topic }}</h2>
+                    <p class="small muted">
+                        от {{ item.first_name }} {{ item.last_name }} · {{ item.created_at|datetime_bg }}
+                        {% if item.on_behalf_name %} · за близък човек: {{ item.on_behalf_name }}{% endif %}
+                    </p>
+                    {% if item.details %}<p>{{ item.details }}</p>{% endif %}
+                    <p class="small">
+                        {{ FORMATS[item.preferred_format] }} · {{ item.availability or 'по договаряне' }}
+                        {% if item.attachment_url %} · <a href="{{ item.attachment_url }}" rel="noopener noreferrer" target="_blank">линк</a>{% endif %}
+                    </p>
+                    {% if item.on_behalf_name %}
+                        <p class="small {{ 'muted' if item.consent else 'text-danger' }}">
+                            {{ 'Има съгласие от участника.' if item.consent else 'Няма потвърдено съгласие!' }}
+                        </p>
+                    {% endif %}
+                </div>
+                <form method="post" action="{{ url_for('admin.initiative_status', request_id=item.id) }}" class="inline-form">
+                    {{ csrf_field() }}
+                    <label class="visually-hidden" for="status-{{ item.id }}">Статус</label>
+                    <select id="status-{{ item.id }}" name="status">
+                        {% for value, label in INITIATIVE_REQUEST_STATUSES.items() %}
+                            <option value="{{ value }}" {% if item.status == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="button button--small button--primary" type="submit">Запази</button>
+                </form>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state card">
+        <h2>Няма заявки</h2>
+        <p>Когато някой поиска помощ или предложи доброволчество, ще го видиш тук.</p>
+    </div>
+{% endif %}
+{% endblock %}

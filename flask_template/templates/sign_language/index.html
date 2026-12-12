@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Жестов език{% endblock %}
+{% block description %}Достъпен курс по жестов език с видео, субтитри, транскрипции и визуални упражнения.{% endblock %}
+{% block body_class %}sign-language-page{% endblock %}
+
+{% block content %}
+<section class="sign-hero">
+    <div>
+        <p class="eyebrow">Достъпност · жестова комуникация</p>
+        <h1>Жестов език</h1>
+        <p class="sign-hero__lead">
+            Кратък достъпен курс с видео, субтитри, пълни транскрипции и визуални
+            упражнения. Съдържанието е подготвено така, че да работи и без звук.
+        </p>
+        <div class="button-row">
+            <a class="button button--primary" href="#lessons">Започни курса</a>
+            <a class="button button--secondary" href="{{ url_for('main.safety') }}">Правила за достъпност</a>
+        </div>
+    </div>
+    <aside class="sign-hero__panel">
+        <p class="eyebrow">Напредък</p>
+        <p class="sign-progress-value">{{ completed|length }} / {{ lessons|length }} урока</p>
+        <progress class="sign-progress" max="100" value="{{ progress }}">{{ progress }}%</progress>
+        <p class="small muted">{{ progress }}% завършени в този браузър.</p>
+        {% if completed %}
+            <form method="post" action="{{ url_for('sign_language.reset') }}">
+                {{ csrf_field() }}
+                <button class="button button--ghost button--small" type="submit">Изчисти напредъка</button>
+            </form>
+        {% endif %}
+    </aside>
+</section>
+
+<div class="callout callout--warning">
+    <strong>Важно за съдържанието:</strong> видеоклиповете в демото са неми демонстрационни
+    уроци, създадени за този проект. Реалните уроци по <strong>български жестов език</strong>
+    трябва да бъдат заснети с квалифициран преподавател и одобрени от общността на глухите.
+    Всеки урок има субтитри, транскрипция и текстови упражнения.
+</div>
+
+<section class="section section--compact" id="lessons">
+    <header class="section-heading">
+        <p class="eyebrow">Курс</p>
+        <h2>Четири кратки урока</h2>
+        <p>Всеки урок може да се гледа със субтитри, да се прочете като текст и да се упражни с визуални въпроси.</p>
+    </header>
+    <div class="sign-lesson-grid">
+        {% for lesson in lessons %}
+            <article class="card sign-lesson-card">
+                <div class="sign-lesson-card__top">
+                    <span class="sign-number">{{ lesson.number }}</span>
+                    {% if lesson.slug in completed %}
+                        <span class="badge badge--verified">Завършен</span>
+                    {% else %}
+                        <span class="badge badge--soft">Нов</span>
+                    {% endif %}
+                </div>
+                <h3><a href="{{ url_for('sign_language.lesson', slug=lesson.slug) }}">{{ lesson.title }}</a></h3>
+                <p class="small muted">{{ lesson.level }} · {{ lesson.duration }}</p>
+                <p>{{ lesson.summary }}</p>
+                <a class="button button--secondary button--small" href="{{ url_for('sign_language.lesson', slug=lesson.slug) }}">
+                    {% if lesson.slug in completed %}Преговори урока{% else %}Отвори урока{% endif %}
+                </a>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Достъпност</p>
+        <h2>Съдържание без звук и без бариери</h2>
+    </header>
+    <div class="accessibility-feature-grid">
+        <article class="card">
+            <span class="accessibility-icon" aria-hidden="true">CC</span>
+            <h3>Субтитри</h3>
+            <p>Всяко видео има български субтитри, включени по подразбиране. Субтитрите могат да се изключат от видео плеъра.</p>
+        </article>
+        <article class="card">
+            <span class="accessibility-icon" aria-hidden="true">¶</span>
+            <h3>Транскрипции</h3>
+            <p>Пълният текст на всеки урок е достъпен под видеото. Може да се чете с екранен четец и да се увеличава.</p>
+        </article>
+        <article class="card">
+            <span class="accessibility-icon" aria-hidden="true">✋</span>
+            <h3>Визуални упражнения</h3>
+            <p>Въпросите използват визуална картинка, текст и ясна обратна връзка. Не изискват слух или бърза реакция.</p>
+        </article>
+        <article class="card">
+            <span class="accessibility-icon" aria-hidden="true">⌨</span>
+            <h3>Клавиатура</h3>
+            <p>Всички връзки, видео контроли, отговори и бутони са достъпни с клавиатура и видим фокус.</p>
+        </article>
+    </div>
+</section>
+
+<section class="section section--compact">
+    <div class="callout callout--info">
+        <h2>WCAG и текстови алтернативи</h2>
+        <p>
+            Курсът следва принципите на WCAG: видео съдържанието е с субтитри и транскрипция;
+            визуалните упражнения имат текстови описания; цветът не е единственият носител на смисъл;
+            интерфейсът работи с клавиатура, екранен четец и увеличен текст.
+        </p>
+        <p class="small muted">
+            Това е образователен курс, не заместител на професионален превод или обучение по
+            български жестов език. Жестовете може да варират според региона и общността.
+        </p>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Заявки за обучение{% endblock %}
+{% block body_class %}requests-page{% endblock %}
+
+{% block content %}
+<section class="page-heading page-heading--split">
+    <div>
+        <p class="eyebrow">Обучения</p>
+        <h1>Заявки за обучение</h1>
+        <p class="muted">Приеми, откажи или виж статуса на всяка заявка. След приемане обучението влиза в календара.</p>
+    </div>
+    <a class="button button--secondary" href="{{ url_for('lessons.calendar') }}">Календар</a>
+</section>
+
+{% if pending %}
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">Чакат теб</p>
+        <h2>Нови заявки към теб</h2>
+    </header>
+    <div class="list-stack">
+        {% for item in pending %}
+            <article class="card request-card">
+                <div>
+                    <div class="offer-card__top">
+                        <span class="badge badge--soft">{{ REQUEST_STATUSES[item.status] }}</span>
+                        <span class="badge badge--{{ 'free' if item.credit_cost == 0 else 'credits' }}">
+                            {{ 'Без кредити' if item.credit_cost == 0 else item.credit_cost|credits_label }}
+                        </span>
+                    </div>
+                    <h3>{{ item.offer_title }}</h3>
+                    <p class="small muted">
+                        От {{ item.student_first_name }} {{ item.student_last_name }} ·
+                        {{ item.proposed_date|date_weekday }} в {{ item.proposed_time|time_bg }}
+                    </p>
+                    {% if item.message %}<p>{{ item.message }}</p>{% endif %}
+                    <p class="small">Формат: {{ FORMATS[item.format] }}{% if item.place %} · {{ item.place }}{% endif %}</p>
+                </div>
+                <div class="button-row">
+                    <form method="post" action="{{ url_for('lessons.accept', request_id=item.id) }}">
+                        {{ csrf_field() }}
+                        <button class="button button--primary button--small" type="submit">Приеми</button>
+                    </form>
+                    <form method="post" action="{{ url_for('lessons.decline', request_id=item.id) }}">
+                        {{ csrf_field() }}
+                        <button class="button button--secondary button--small" type="submit">Откажи</button>
+                    </form>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="section section--compact">
+    <header class="section-heading">
+        <p class="eyebrow">История</p>
+        <h2>Всички заявки</h2>
+    </header>
+    {% if requests %}
+        <div class="list-stack">
+            {% for item in requests %}
+                <article class="card request-card">
+                    <div>
+                        <div class="offer-card__top">
+                            <span class="badge badge--{{ item.status }}">{{ REQUEST_STATUSES[item.status] }}</span>
+                            <span class="badge badge--soft">
+                                {% if item.teacher_id == current_user.id %}
+                                    Ти преподаваш
+                                {% else %}
+                                    Ти искаш да учиш
+                                {% endif %}
+                            </span>
+                        </div>
+                        <h3>{{ item.offer_title }}</h3>
+                        <p class="small muted">
+                            {% if item.teacher_id == current_user.id %}
+                                Ученик: {{ item.student_first_name }} {{ item.student_last_name }}
+                            {% else %}
+                                Преподавател: {{ item.teacher_first_name }} {{ item.teacher_last_name }}
+                            {% endif %}
+                            · {{ item.proposed_date|date_weekday }} в {{ item.proposed_time|time_bg }}
+                        </p>
+                        <p class="small">
+                            {{ FORMATS[item.format] }}
+                            {% if item.place %} · {{ item.place }}{% endif %}
+                            · {{ 'Без кредити' if item.credit_cost == 0 else item.credit_cost|credits_label }}
+                        </p>
+                    </div>
+                    <div class="button-row">
+                        {% if item.lesson_id %}
+                            <a class="button button--primary button--small" href="{{ url_for('lessons.detail', lesson_id=item.lesson_id) }}">Виж обучението</a>
+                        {% elif item.status == 'pending' and item.teacher_id == current_user.id %}
+                            <form method="post" action="{{ url_for('lessons.accept', request_id=item.id) }}">
+                                {{ csrf_field() }}
+                                <button class="button button--primary button--small" type="submit">Приеми</button>
+                            </form>
+                            <form method="post" action="{{ url_for('lessons.decline', request_id=item.id) }}">
+                                {{ csrf_field() }}
+                                <button class="button button--secondary button--small" type="submit">Откажи</button>
+                            </form>
+                        {% elif item.status == 'pending' and item.requester_id == current_user.id %}
+                            <form method="post" action="{{ url_for('lessons.cancel_request', request_id=item.id) }}"
+                                  data-confirm="Да отмениш ли заявката?">
+                                {{ csrf_field() }}
+                                <button class="button button--secondary button--small" type="submit">Отмени</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state card">
+            <h2>Още няма заявки</h2>
+            <p>Разгледай обявите и изпрати първата заявка за обучение.</p>
+            <a class="button button--primary" href="{{ url_for('offers.index') }}">Разгледай умения</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
